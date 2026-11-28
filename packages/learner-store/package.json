@@ -1,0 +1,147 @@
+{
+  "name": "@proginone/learner-store",
+  "version": "0.3.0",
+  "description": "학습 기록 데이터베이스(user.db)의 Drizzle 스키마, 마이그레이션, 저장소 함수",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ProgInOne/core.git",
+    "directory": "packages/learner-store"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "dist",
+    "src",
+    "migrations",
+    "!src/**/*.test.ts",
+    "!src/test"
+  ],
+  "sideEffects": false,
+  "exports": {
+    "./attempts": {
+      "source": "./src/attempts.ts",
+      "types": "./dist/attempts.d.ts",
+      "default": "./dist/attempts.js"
+    },
+    "./code-drafts": {
+      "source": "./src/code-drafts.ts",
+      "types": "./dist/code-drafts.d.ts",
+      "default": "./dist/code-drafts.js"
+    },
+    "./connection": {
+      "source": "./src/connection.ts",
+      "types": "./dist/connection.d.ts",
+      "default": "./dist/connection.js"
+    },
+    "./content-aliases": {
+      "source": "./src/content-aliases.ts",
+      "types": "./dist/content-aliases.d.ts",
+      "default": "./dist/content-aliases.js"
+    },
+    "./exercise-records": {
+      "source": "./src/exercise-records.ts",
+      "types": "./dist/exercise-records.d.ts",
+      "default": "./dist/exercise-records.js"
+    },
+    "./exercise-stats": {
+      "source": "./src/exercise-stats.ts",
+      "types": "./dist/exercise-stats.d.ts",
+      "default": "./dist/exercise-stats.js"
+    },
+    "./goals": {
+      "source": "./src/goals.ts",
+      "types": "./dist/goals.d.ts",
+      "default": "./dist/goals.js"
+    },
+    "./json": {
+      "source": "./src/json.ts",
+      "types": "./dist/json.d.ts",
+      "default": "./dist/json.js"
+    },
+    "./json-io": {
+      "source": "./src/json-io.ts",
+      "types": "./dist/json-io.d.ts",
+      "default": "./dist/json-io.js"
+    },
+    "./learners": {
+      "source": "./src/learners.ts",
+      "types": "./dist/learners.d.ts",
+      "default": "./dist/learners.js"
+    },
+    "./learning-state": {
+      "source": "./src/learning-state.ts",
+      "types": "./dist/learning-state.d.ts",
+      "default": "./dist/learning-state.js"
+    },
+    "./migrate": {
+      "source": "./src/migrate.ts",
+      "types": "./dist/migrate.d.ts",
+      "default": "./dist/migrate.js"
+    },
+    "./misconceptions": {
+      "source": "./src/misconceptions.ts",
+      "types": "./dist/misconceptions.d.ts",
+      "default": "./dist/misconceptions.js"
+    },
+    "./practice-sets": {
+      "source": "./src/practice-sets.ts",
+      "types": "./dist/practice-sets.d.ts",
+      "default": "./dist/practice-sets.js"
+    },
+    "./progress": {
+      "source": "./src/progress.ts",
+      "types": "./dist/progress.d.ts",
+      "default": "./dist/progress.js"
+    },
+    "./project-attempts": {
+      "source": "./src/project-attempts.ts",
+      "types": "./dist/project-attempts.d.ts",
+      "default": "./dist/project-attempts.js"
+    },
+    "./recent-activity": {
+      "source": "./src/recent-activity.ts",
+      "types": "./dist/recent-activity.d.ts",
+      "default": "./dist/recent-activity.js"
+    },
+    "./review-history": {
+      "source": "./src/review-history.ts",
+      "types": "./dist/review-history.d.ts",
+      "default": "./dist/review-history.js"
+    },
+    "./schema": {
+      "source": "./src/schema.ts",
+      "types": "./dist/schema.d.ts",
+      "default": "./dist/schema.js"
+    },
+    "./summaries": {
+      "source": "./src/summaries.ts",
+      "types": "./dist/summaries.d.ts",
+      "default": "./dist/summaries.js"
+    },
+    "./tutor": {
+      "source": "./src/tutor.ts",
+      "types": "./dist/tutor.d.ts",
+      "default": "./dist/tutor.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@proginone/ai": "workspace:^",
+    "@proginone/learning-engine": "workspace:^",
+    "@proginone/shared": "workspace:^",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-orm": "^0.45.4",
+    "ulid": "^3.0.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "drizzle-kit": "^0.31.11"
+  }
+}
