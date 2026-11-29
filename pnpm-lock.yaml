@@ -328,12 +328,18 @@ importers:
       '@proginone/ai':
         specifier: workspace:^
         version: link:../ai
+      '@proginone/content-schema':
+        specifier: workspace:^
+        version: link:../content-schema
       '@proginone/exercise-core':
         specifier: workspace:^
         version: link:../exercise-core
       '@proginone/learner-store':
         specifier: workspace:^
         version: link:../learner-store
+      '@proginone/learning-engine':
+        specifier: workspace:^
+        version: link:../learning-engine
       '@proginone/shared':
         specifier: workspace:^
         version: link:../shared
