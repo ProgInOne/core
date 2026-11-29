@@ -1,6 +1,6 @@
 {
   "name": "@proginone/server-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "언어 앱 서버의 공통 기반층: 설정 읽기, 로그, 실행 잠금, HTTP 오류·보안·정적 파일, 설정·백업·초기화·AI 제공자 서비스와 라우트",
   "type": "module",
   "repository": {
