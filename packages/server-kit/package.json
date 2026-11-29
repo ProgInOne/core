@@ -1,0 +1,182 @@
+{
+  "name": "@proginone/server-kit",
+  "version": "0.4.0",
+  "description": "언어 앱 서버의 공통 기반층: 설정 읽기, 로그, 실행 잠금, HTTP 오류·보안·정적 파일, 설정·백업·초기화·AI 제공자 서비스와 라우트",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ProgInOne/core.git",
+    "directory": "packages/server-kit"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/test"
+  ],
+  "sideEffects": false,
+  "exports": {
+    "./config": {
+      "source": "./src/config/load.ts",
+      "types": "./dist/config/load.d.ts",
+      "default": "./dist/config/load.js"
+    },
+    "./config/schema": {
+      "source": "./src/config/schema.ts",
+      "types": "./dist/config/schema.d.ts",
+      "default": "./dist/config/schema.js"
+    },
+    "./config/file": {
+      "source": "./src/config/file.ts",
+      "types": "./dist/config/file.d.ts",
+      "default": "./dist/config/file.js"
+    },
+    "./logger": {
+      "source": "./src/logger.ts",
+      "types": "./dist/logger.d.ts",
+      "default": "./dist/logger.js"
+    },
+    "./identity": {
+      "source": "./src/identity.ts",
+      "types": "./dist/identity.d.ts",
+      "default": "./dist/identity.js"
+    },
+    "./lifecycle/instance-lock": {
+      "source": "./src/lifecycle/instance-lock.ts",
+      "types": "./dist/lifecycle/instance-lock.d.ts",
+      "default": "./dist/lifecycle/instance-lock.js"
+    },
+    "./lifecycle/dev-session": {
+      "source": "./src/lifecycle/dev-session.ts",
+      "types": "./dist/lifecycle/dev-session.d.ts",
+      "default": "./dist/lifecycle/dev-session.js"
+    },
+    "./lifecycle/open-browser": {
+      "source": "./src/lifecycle/open-browser.ts",
+      "types": "./dist/lifecycle/open-browser.d.ts",
+      "default": "./dist/lifecycle/open-browser.js"
+    },
+    "./http/errors": {
+      "source": "./src/http/errors.ts",
+      "types": "./dist/http/errors.d.ts",
+      "default": "./dist/http/errors.js"
+    },
+    "./http/web": {
+      "source": "./src/http/web.ts",
+      "types": "./dist/http/web.d.ts",
+      "default": "./dist/http/web.js"
+    },
+    "./http/security": {
+      "source": "./src/http/security.ts",
+      "types": "./dist/http/security.d.ts",
+      "default": "./dist/http/security.js"
+    },
+    "./http/input": {
+      "source": "./src/http/routes/input.ts",
+      "types": "./dist/http/routes/input.d.ts",
+      "default": "./dist/http/routes/input.js"
+    },
+    "./http/client-errors": {
+      "source": "./src/http/routes/client-errors.ts",
+      "types": "./dist/http/routes/client-errors.d.ts",
+      "default": "./dist/http/routes/client-errors.js"
+    },
+    "./settings": {
+      "source": "./src/settings/service.ts",
+      "types": "./dist/settings/service.d.ts",
+      "default": "./dist/settings/service.js"
+    },
+    "./settings/routes": {
+      "source": "./src/http/routes/settings.ts",
+      "types": "./dist/http/routes/settings.d.ts",
+      "default": "./dist/http/routes/settings.js"
+    },
+    "./backup": {
+      "source": "./src/backup/service.ts",
+      "types": "./dist/backup/service.d.ts",
+      "default": "./dist/backup/service.js"
+    },
+    "./backup/location": {
+      "source": "./src/backup/location.ts",
+      "types": "./dist/backup/location.d.ts",
+      "default": "./dist/backup/location.js"
+    },
+    "./backup/scheduler": {
+      "source": "./src/backup/scheduler.ts",
+      "types": "./dist/backup/scheduler.d.ts",
+      "default": "./dist/backup/scheduler.js"
+    },
+    "./backup/retention": {
+      "source": "./src/backup/retention.ts",
+      "types": "./dist/backup/retention.d.ts",
+      "default": "./dist/backup/retention.js"
+    },
+    "./backup/local-date": {
+      "source": "./src/backup/local-date.ts",
+      "types": "./dist/backup/local-date.d.ts",
+      "default": "./dist/backup/local-date.js"
+    },
+    "./backup/reset": {
+      "source": "./src/backup/reset-service.ts",
+      "types": "./dist/backup/reset-service.d.ts",
+      "default": "./dist/backup/reset-service.js"
+    },
+    "./backup/routes": {
+      "source": "./src/http/routes/backups.ts",
+      "types": "./dist/http/routes/backups.d.ts",
+      "default": "./dist/http/routes/backups.js"
+    },
+    "./ai": {
+      "source": "./src/ai/ai-service.ts",
+      "types": "./dist/ai/ai-service.d.ts",
+      "default": "./dist/ai/ai-service.js"
+    },
+    "./ai/model-selection": {
+      "source": "./src/ai/model-selection.ts",
+      "types": "./dist/ai/model-selection.d.ts",
+      "default": "./dist/ai/model-selection.js"
+    },
+    "./ai/provider": {
+      "source": "./src/ai/provider.ts",
+      "types": "./dist/ai/provider.d.ts",
+      "default": "./dist/ai/provider.js"
+    },
+    "./ai/routes": {
+      "source": "./src/http/routes/ai.ts",
+      "types": "./dist/http/routes/ai.d.ts",
+      "default": "./dist/http/routes/ai.js"
+    },
+    "./clock": {
+      "source": "./src/clock.ts",
+      "types": "./dist/clock.d.ts",
+      "default": "./dist/clock.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@proginone/ai": "workspace:^",
+    "@proginone/exercise-core": "workspace:^",
+    "@proginone/learner-store": "workspace:^",
+    "@proginone/shared": "workspace:^",
+    "drizzle-orm": "^0.45.4",
+    "env-paths": "^4.0.0",
+    "hono": "^4.13.19",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@hono/node-server": "^2.1.8",
+    "better-sqlite3": "^13.2.0"
+  },
+  "devDependencies": {
+    "@hono/node-server": "^2.1.8",
+    "@types/better-sqlite3": "^9.6.0",
+    "better-sqlite3": "^13.2.0"
+  }
+}
