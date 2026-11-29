@@ -1,7 +1,11 @@
 # @proginone/server-kit
 
-언어 앱 서버(`apps/server`)의 공통 기반층입니다. 설정 읽기, 로그, 실행 잠금, HTTP 오류·보안·정적 파일, 설정·백업·초기화·AI 제공자 서비스와 그 라우트를 JavaScript 앱과 Go 앱이 함께 씁니다([3차 분리 설계 2a](/docs/design/third-extraction.md#2a-서버-기반층)).
-원본은 `ProgInOne/javascript`의 `apps/server/src`입니다. 학습층(content.db, 학습·연습·튜터 서비스, `app.ts`)은 2b에서 이 패키지에 더합니다.
+언어 앱 서버(`apps/server`)의 공통 부분입니다. JavaScript 앱과 Go 앱이 함께 씁니다.
+
+- 기반층([3차 분리 설계 2a](/docs/design/third-extraction.md#2a-서버-기반층)): 설정 읽기, 로그, 실행 잠금, HTTP 오류·보안·정적 파일, 설정·백업·초기화·AI 제공자 서비스와 그 라우트
+- 학습층([2b](/docs/design/third-extraction.md#2b-학습층)): content.db 읽기, 학습·연습·복습·튜터 서비스, 템플릿 문제, 코드 초안, 연습 돌아보기, 앱 구성(`createApp`)과 그 라우트
+
+원본은 `ProgInOne/javascript`의 `apps/server/src`입니다.
 
 ## 쓰는 법
 
@@ -37,6 +41,12 @@ app.use('*', security({ port: config.port, token, extraOrigins: config.mode === 
 | `backup`, `backup/location`, `backup/scheduler`, `backup/retention`, `backup/local-date`, `backup/reset`, `backup/routes` | `services/backup/*`, `services/data/reset-service.ts`, `http/routes/backups.ts` | 백업·복원·위치 변경·자동 백업·초기화와 라우트 |
 | `ai`, `ai/model-selection`, `ai/provider`, `ai/routes` | `services/ai/*`, `ai/provider.ts`, `http/routes/ai.ts` | AI 제공자 상태·모델 선택과 라우트 |
 | `clock` | `services/clock.ts` | 시계 주입 |
+| `language` | (새로 만듦) | 언어 묶음 `LanguageKit`, `RunSource`, `CodeRunner`, `defineLanguageKit` |
+| `content`, `content/access` | `db/content/repository.ts`, `services/curriculum/content-access.ts` | content.db 읽기(템플릿 변형 포함), 콘텐츠 없음 처리 |
+| `practice`, `practice/engine`, `practice/attempt-service`, `practice/kit`, `practice/signals` | `services/practice/*` | `createPracticeServices`(학습·연습·복습 서비스 묶음), 엔진 생성, 채점(`gradingOf`, `writeSignals`), 레지스트리 오류 변환 |
+| `tutor/evaluator`, `tutor/memory`, `tutor/tutor` | `services/tutor/*`, `ai/context-source.ts`, `ai/leak-guard.ts` | 평가·기억·튜터 서비스 |
+| `app` | `http/app.ts`, `http/routes/*`(학습층) | `createApp({ identity, …, extensions })` |
+| `test-clock` | `services/test-clock.ts` | E2E용 파일 시계 |
 
 ## 앱이 넘기는 것
 
@@ -45,10 +55,13 @@ app.use('*', security({ port: config.port, token, extraOrigins: config.mode === 
 - **보안의 추가 허용 호스트**: `security`의 `extraHosts: { pattern, pathPrefix }[]`. JavaScript 앱은 실행 셸 `<id>.localhost`를 `/sandbox/`에만 허용하고(D-018), Go 앱은 넘기지 않습니다.
 - 로그의 앱 이름: `createLogger(config, { app: 'proginone-go' })`.
 
-앱에 남는 것: `main.ts`, `http/app.ts`(2b에서 옮김), 튜터 프로필, 언어별 라우트와 서비스.
+- **언어 묶음(`LanguageKit`)**: `ContentAccess.open(path, language)`로 넘깁니다. 문제 유형 레지스트리(`createExerciseRegistry`의 결과), 실행 방식(`client`: 브라우저 실행 결과를 `parse`로 검증하고 `store`로 줄여 저장, 실행 계획 라우트를 엶 / `server`: 채점할 때 `runner.runPlan`으로 실행, 결과는 저장하지 않음), 선택형 3종 밖 유형의 `solutionView`·`answerView`, 코드 초안 대상(`drafts.exerciseTypes`, `drafts.isEditableExample`).
+- **앱 확장**: `createApp`의 `extensions: { apiRoutes, rootRoutes, extraHosts }`. JavaScript 앱은 프로젝트 라우트와 `/sandbox`를, Go 앱은 `/go`를 더합니다.
+
+앱에 남는 것: `main.ts`, 앱 정보와 설정 확장, 언어 묶음, 튜터 프로필, 언어별 라우트와 서비스(JavaScript 프로젝트·러너 셸, Go 실행), 앱 통합 테스트.
 
 ## 의존
 
-`hono`, `pino`, `env-paths`, `zod`, `drizzle-orm`, `@proginone/learner-store`, `@proginone/ai`, `@proginone/shared`, `@proginone/exercise-core`. `@hono/node-server`(정적 파일)와 `better-sqlite3`(백업)은 앱이 가진 것을 쓰는 peer입니다. 개발 모드의 예쁜 로그(`pino-pretty`)는 앱이 개발 의존으로 둡니다.
+`hono`, `pino`, `env-paths`, `zod`, `drizzle-orm`, `@proginone/learner-store`, `@proginone/content-schema`, `@proginone/learning-engine`, `@proginone/ai`, `@proginone/shared`, `@proginone/exercise-core`. `@hono/node-server`(정적 파일)와 `better-sqlite3`(백업)은 앱이 가진 것을 쓰는 peer입니다. 개발 모드의 예쁜 로그(`pino-pretty`)는 앱이 개발 의존으로 둡니다.
 
-먼저 읽을 파일: `src/identity.ts`, `src/config/load.ts`, `src/http/security.ts`.
+먼저 읽을 파일: `src/identity.ts`, `src/config/load.ts`, `src/http/security.ts`, `src/language.ts`, `src/practice/attempt-service.ts`, `src/app/app.ts`. 테스트용 언어와 픽스처는 `src/test/`(배포하지 않음)에 있습니다.

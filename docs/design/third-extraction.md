@@ -139,7 +139,7 @@ Go 앱은 JavaScript 앱의 서버와 웹을 복사한 뒤 JavaScript 전용 부
 | `review` | `services/review/*`(`review-service`, `mistake-service`, `mastery-change-service`, `practice-review-service`) | 연습 돌아보기(JavaScript만, D-098), 템플릿 후보 |
 | `tutor` | `ai/context-source.ts`, `ai/leak-guard.ts`, `services/tutor/*` 3개 | 없음 |
 | `app` | `http/app.ts`, `http/routes/{curriculum,learning,exercises,practice,tutor,drafts}.ts`와 나머지 학습층 라우트 | 언어별 라우트(JavaScript `project`·`/sandbox`, Go `/go`), 보안의 추가 허용 호스트 |
-| `testing` | `services/test-clock.ts`, `test/helpers.ts`, `test/practice-app.ts`, `test/practice-flow.ts` | 콘텐츠 픽스처와 답안 도우미는 언어별 |
+| `test-clock` | `services/test-clock.ts`(E2E용 시계) | 없음 |
 
 앱에 남는 것:
 
@@ -183,8 +183,8 @@ interface CodeRunner<Plan, Run> {
 - **실행 방식**: `POST /attempts`는 한 경로로 합칩니다(`submitGraded`).
   - `client`: 요청의 `runResult`를 레지스트리의 `parseRun`으로 검증해 채점하고, `store`로 줄여 저장합니다. 실행 계획 라우트(`POST /exercises/:id/run-plan`)를 엽니다.
   - `server`: 요청에 `runResult`가 있으면 400입니다. 실행이 필요한 문제면 `buildRunPlan` → `runner.runPlan` 결과로 채점하고, `runner`가 없으면 409 `EXERCISE_NOT_RUNNABLE`(`go-unavailable`)입니다. 실행 결과는 저장하지 않습니다.
-  - "직접 써 보기"(`POST /exercises/:id/try-attempts`, D-091)도 같은 방식으로 실행 결과를 얻습니다. 지금은 JavaScript만 콘텐츠가 있습니다.
-- **풀이 보기**: `solution-view.ts`의 선택형 3종(`mcq_single`, `mcq_multi`, `true_false`)은 공통으로 두고, 나머지 유형은 `solutionView`·`answerView`로 앱이 줍니다. 지금 Go 앱은 코드 유형의 풀이 보기가 비어 있어 "정답 보기"에 아무것도 나오지 않습니다. Go 전환 PR에서 Go 유형의 풀이 보기를 함께 넣습니다.
+  - "직접 써 보기"(`POST /exercises/:id/try-attempts`, D-091)도 같은 방식으로 실행 결과를 얻습니다. 그래서 요청의 `runResult`는 선택 항목이 됩니다(`server`는 보내지 않음). 지금은 JavaScript만 콘텐츠가 있습니다.
+- **풀이 보기**: `solution-view.ts`의 선택형 3종(`mcq_single`, `mcq_multi`, `true_false`)은 공통으로 두고, 나머지 유형은 `solutionView`·`answerView`로 앱이 줍니다. 지금 Go 앱은 코드 유형의 풀이 보기가 비어 있어 "정답 보기"에 아무것도 나오지 않습니다. Go 전환 뒤 Go 저장소의 별도 PR에서 Go 유형의 풀이 보기를 넣습니다.
 - **코드 초안**: 서비스·라우트·저장 함수는 공통입니다. 어떤 문제와 예제가 초안을 갖는지만 `drafts`로 받습니다. JavaScript는 `implement_function`·`fix_bug`·`web_task`와 `lang`이 `js`·`html`·`web`인 예제, Go는 `implement_function`·`fix_bug`와 `lang: go` 예제입니다.
 
 #### 언어와 무관한 JavaScript 기능은 공통으로
@@ -201,19 +201,17 @@ interface AppExtensions {
   apiRoutes?: (api: Hono<AppEnv>) => void;
   /** API 밖의 라우트(JavaScript `/sandbox`). */
   rootRoutes?: (app: Hono<AppEnv>) => void;
-  /** 프로젝트 레슨의 진행률(0~1). 없으면 프로젝트 레슨은 진행률 0으로 셉니다. */
-  projectProgress?: (lessonId: string, learnerId: string) => number;
   /** 보안 미들웨어의 추가 허용 호스트(2a의 `extraHosts`). */
   extraHosts?: readonly ExtraHost[];
 }
 ```
 
-- 프로젝트(D-048)는 JavaScript의 웹 과제와 묶여 있어 JavaScript 앱에 남깁니다. 공통 쪽은 프로젝트 레슨을 연습 세트에서 빼는 규칙과 일일 계획의 진행률 계산 자리만 갖습니다.
+- 프로젝트(D-048)는 JavaScript의 웹 과제와 묶여 있어 프로젝트 서비스와 라우트는 JavaScript 앱에 남깁니다. 프로젝트 레슨을 연습 세트에서 빼는 규칙과 일일 계획의 진행률 계산은 공통 표(content.db의 프로젝트 문제, user.db의 프로젝트 시도)만 읽으므로 공통으로 옮깁니다.
 - 학습층 서비스 묶음(`createPracticeServices`)은 앱이 만들어 `createApp`에 넘깁니다. 앱은 같은 묶음을 언어별 서비스(예: JavaScript `ProjectService`)에 넘길 수 있습니다.
 
 #### 테스트
 
-- 패키지 테스트는 언어 유형 없이 돌립니다. 공통 3종과 가짜 코드 유형 하나를 등록한 시험용 레지스트리, 그리고 두 `RunSource`를 모두 쓰는 시험용 콘텐츠 픽스처를 패키지에 둡니다.
+- 패키지 테스트는 언어 유형 없이 돌립니다. 공통 3종과 가짜 코드 유형 하나를 등록한 시험용 레지스트리, 그리고 두 `RunSource`를 모두 쓰는 시험용 콘텐츠 픽스처를 패키지의 `src/test`에 둡니다(배포하지 않음). 앱은 자기 언어의 픽스처로 앱 통합 테스트용 도우미를 따로 둡니다.
 - 언어 유형을 쓰는 테스트(풀이 보기, 실행 결과 저장, 코드 채점 흐름)는 각 앱에 남깁니다.
 
 #### 패키지 규칙
