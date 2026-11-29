@@ -20,6 +20,8 @@ export interface CodeRunner<Plan = unknown, Run = unknown> {
  *   is rejected, and results are not stored. Without `runner` (no toolchain), exercises that need
  *   a run answer 409 `EXERCISE_NOT_RUNNABLE`.
  */
+// Callbacks use method syntax so a kit typed with the language's own `Run`/`Plan` is assignable
+// to `LanguageKit` (the learning layer passes runs through as `unknown`).
 export type RunSource<Run = unknown, Plan = unknown> =
   | {
       kind: 'client';
@@ -27,11 +29,11 @@ export type RunSource<Run = unknown, Plan = unknown> =
        * Validates an untrusted run result (the language's runner contract): the parsed run or
        * an error message. The registry's `gradeSubmission` validates it again.
        */
-      parse: (raw: unknown) => { success: true; data: Run } | { success: false; error: string };
+      parse(raw: unknown): { success: true; data: Run } | { success: false; error: string };
       /** Trims a validated run result for `exercise_submissions.run_result_json`. */
-      store: (run: Run) => RunResultJson;
+      store(run: Run): RunResultJson;
       /** The run's status for `grading.runStatus` (e.g. `ok`, `error`, `timeout`). */
-      statusOf: (run: Run) => string;
+      statusOf(run: Run): string;
     }
   | {
       kind: 'server';
@@ -65,4 +67,12 @@ export interface LanguageKit<Run = unknown, Plan = unknown> {
     /** Whether a lesson's `RunnableExample` (its MDX props) is editable and keeps a draft. */
     isEditableExample: (props: Readonly<Record<string, unknown>>) => boolean;
   };
+}
+
+/**
+ * Declares a language app's kit with its own `Run`/`Plan` types checked, and returns it as is.
+ * Pass the result wherever the learning layer takes a `LanguageKit`.
+ */
+export function defineLanguageKit<Run, Plan>(kit: LanguageKit<Run, Plan>): LanguageKit<Run, Plan> {
+  return kit;
 }

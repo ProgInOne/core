@@ -9,29 +9,31 @@ import type { PracticeServices } from '../practice/index.ts';
 import { createApp } from './app.ts';
 import { AppError } from '../http/errors.ts';
 import { MaintenanceState, TOKEN_HEADER } from '../http/security.ts';
+import { clientLanguage, TEST_APP } from '../test/language.ts';
 
 const TOKEN = 'test-token-0123456789';
 const log = pino({ level: 'silent' });
 // Routes that need the backup service are covered in services/backup tests.
-const backups = {} as BackupService;
-const settings = {} as SettingsService;
+const backups = {} as unknown as BackupService;
+const settings = {} as unknown as SettingsService;
 
 function setup(mode: 'production' | 'development' = 'production') {
   const state = new MaintenanceState();
   const app = createApp({
-    config: { port: 4310, mode },
+    identity: TEST_APP,
+    config: { port: 4311, mode },
     log,
     token: TOKEN,
     backups,
     settings,
-    content: ContentAccess.unavailable(),
+    content: ContentAccess.unavailable(clientLanguage()),
     practice: {} as PracticeServices,
     maintenance: state,
   });
   const req = (path: string, headers: Record<string, string> = {}, init: RequestInit = {}) =>
-    app.request(`http://127.0.0.1:4310${path}`, {
+    app.request(`http://127.0.0.1:4311${path}`, {
       ...init,
-      headers: { host: '127.0.0.1:4310', [TOKEN_HEADER]: TOKEN, ...headers },
+      headers: { host: '127.0.0.1:4311', [TOKEN_HEADER]: TOKEN, ...headers },
     });
   return { app, req, state };
 }
@@ -48,7 +50,7 @@ describe('security middleware', () => {
   });
 
   it.each([
-    ['foreign host (DNS rebinding)', 'evil.example:4310'],
+    ['foreign host (DNS rebinding)', 'evil.example:4311'],
     ['wrong port', '127.0.0.1:9999'],
     ['missing port', 'localhost'],
   ])('rejects %s', async (_, host) => {
@@ -58,26 +60,20 @@ describe('security middleware', () => {
   });
 
   it('accepts localhost on our port', async () => {
-    const res = await setup().req('/api/v1/health', { host: 'localhost:4310' });
+    const res = await setup().req('/api/v1/health', { host: 'localhost:4311' });
     expect(res.status).toBe(200);
   });
 
-  it('lets shell subdomains reach only /sandbox/*', async () => {
-    const { req } = setup();
-    const api = await req('/api/v1/health', { host: 's1.localhost:4310' });
-    expect(api.status).toBe(403);
-    expect(await errorCode(api)).toBe('FORBIDDEN_HOST');
-    const runner = await req('/sandbox/runner.html', { host: 's1.localhost:4310' });
-    expect(runner.status).toBe(200);
-    // Other /sandbox paths pass the host check but do not exist.
-    const other = await req('/sandbox/other.js', { host: 's1.localhost:4310' });
-    expect(other.status).toBe(404);
+  it('rejects localhost subdomains without extra hosts', async () => {
+    const res = await setup().req('/api/v1/health', { host: 's1.localhost:4311' });
+    expect(res.status).toBe(403);
+    expect(await errorCode(res)).toBe('FORBIDDEN_HOST');
   });
 
   it.each([
-    ['opaque sandbox origin', 'null'],
+    ['opaque origin', 'null'],
     ['foreign site', 'https://evil.example'],
-    ['vite dev origin in production', 'http://127.0.0.1:5173'],
+    ['vite dev origin in production', 'http://127.0.0.1:5199'],
   ])('rejects /api from %s', async (_, origin) => {
     const res = await setup().req('/api/v1/health', { origin });
     expect(res.status).toBe(403);
@@ -86,7 +82,7 @@ describe('security middleware', () => {
 
   it('allows the Vite dev origin in development', async () => {
     const res = await setup('development').req('/api/v1/health', {
-      origin: 'http://127.0.0.1:5173',
+      origin: 'http://127.0.0.1:5199',
     });
     expect(res.status).toBe(200);
   });
@@ -97,9 +93,9 @@ describe('security middleware', () => {
     ['same length but different', 'test-token-0123456780'],
   ])('rejects a %s token on GET', async (_, value) => {
     const { app } = setup();
-    const headers: Record<string, string> = { host: '127.0.0.1:4310' };
+    const headers: Record<string, string> = { host: '127.0.0.1:4311' };
     if (value !== undefined) headers[TOKEN_HEADER] = value;
-    const res = await app.request('http://127.0.0.1:4310/api/v1/health', { headers });
+    const res = await app.request('http://127.0.0.1:4311/api/v1/health', { headers });
     expect(res.status).toBe(401);
     expect(await errorCode(res)).toBe('UNAUTHORIZED');
   });
@@ -125,12 +121,13 @@ describe('maintenance mode', () => {
 describe('error model', () => {
   function appWithRoutes() {
     const app = createApp({
-      config: { port: 4310, mode: 'production' },
+      identity: TEST_APP,
+      config: { port: 4311, mode: 'production' },
       log,
       token: TOKEN,
       backups,
       settings,
-      content: ContentAccess.unavailable(),
+      content: ContentAccess.unavailable(clientLanguage()),
       practice: {} as PracticeServices,
     });
     app.get('/api/v1/_test/app-error', () => {
@@ -144,8 +141,8 @@ describe('error model', () => {
       throw new Error('secret internals');
     });
     return (path: string) =>
-      app.request(`http://127.0.0.1:4310${path}`, {
-        headers: { host: '127.0.0.1:4310', [TOKEN_HEADER]: TOKEN },
+      app.request(`http://127.0.0.1:4311${path}`, {
+        headers: { host: '127.0.0.1:4311', [TOKEN_HEADER]: TOKEN },
       });
   }
 

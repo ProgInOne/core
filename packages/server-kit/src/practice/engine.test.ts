@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { ContentExercise } from '../content/repository.ts';
 import { candidateOf } from './engine.ts';
+import { testRegistry } from '../test/language.ts';
 
 function exercise(over: Partial<ContentExercise>): ContentExercise {
   return {
     id: 'c.lesson.ex',
-    type: 'web_task',
+    type: 'mcq_single',
     difficulty: 2,
     lessonId: 'c.lesson',
     usage: 'practice',
@@ -26,25 +27,13 @@ function exercise(over: Partial<ContentExercise>): ContentExercise {
   };
 }
 
-const webSpec = (starter: string) => ({
-  focus: 'html',
-  starter: { files: [{ path: 'index.html', content: starter }] },
-  solution: { files: [{ path: 'index.html', content: '<h1>안녕</h1>\n' }] },
-  checks: [{ kind: 'dom', id: 'h1', selector: 'h1', expect: { exists: true } }],
-});
-
 describe('candidateOf writing flag (D-084)', () => {
-  it('marks a web_task with an empty starter as writing', () => {
-    const blank = candidateOf(exercise({ id: 'a', spec: webSpec('<!-- 여기에 -->\n') }));
-    expect(blank?.writing).toBe(true);
-    const edit = candidateOf(exercise({ id: 'b', spec: webSpec('<p>고칠 문서</p>\n') }));
-    expect(edit?.writing).toBeUndefined();
-  });
-
-  it('never marks recognition or recall types, and tolerates a broken spec', () => {
-    expect(candidateOf(exercise({ id: 'c', type: 'true_false', spec: {} }))?.writing).toBe(
-      undefined,
-    );
-    expect(candidateOf(exercise({ id: 'd', spec: { focus: 'html' } }))?.writing).toBe(undefined);
+  it('never marks the choice types, and tolerates a broken spec', () => {
+    expect(
+      candidateOf(testRegistry, exercise({ id: 'c', type: 'true_false', spec: {} }))?.writing,
+    ).toBe(undefined);
+    expect(
+      candidateOf(testRegistry, exercise({ id: 'd', type: 'mcq_single', spec: {} }))?.writing,
+    ).toBe(undefined);
   });
 });

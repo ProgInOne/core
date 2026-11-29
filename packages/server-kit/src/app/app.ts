@@ -121,7 +121,9 @@ export function createApp({
   );
   app.use(maintenance(state));
 
-  const api = new Hono<AppEnv>()
+  // Built in place (not one typed chain) so the language app's `apiRoutes` can add to it.
+  const api = new Hono<AppEnv>();
+  api
     .get('/health', (c) => c.json({ status: 'ok' as const, version }))
     .route('/backups', backupRoutes(backups, backupLocation))
     .route('/settings', settingsRoutes(settings))
