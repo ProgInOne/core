@@ -629,7 +629,7 @@ export type InlineAttemptResponse = z.infer<typeof inlineAttemptResponseSchema>;
  * mistake note), so the learner can check as often as they like.
  */
 export const tryAttemptRequestSchema = z
-  .object({ answer: z.unknown(), runResult: z.unknown() })
+  .object({ answer: z.unknown(), runResult: z.unknown().optional() })
   .strict();
 export type TryAttemptRequest = z.infer<typeof tryAttemptRequestSchema>;
 

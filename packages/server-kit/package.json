@@ -1,7 +1,7 @@
 {
   "name": "@proginone/server-kit",
-  "version": "0.4.0",
-  "description": "언어 앱 서버의 공통 기반층: 설정 읽기, 로그, 실행 잠금, HTTP 오류·보안·정적 파일, 설정·백업·초기화·AI 제공자 서비스와 라우트",
+  "version": "0.5.0",
+  "description": "언어 앱 서버의 공통 부분: 기반층(설정, 로그, 실행 잠금, HTTP 오류·보안·정적 파일, 설정·백업·초기화·AI 제공자)과 학습층(content.db 읽기, 학습·연습·복습·튜터 서비스, 앱 구성과 라우트)",
   "type": "module",
   "repository": {
     "type": "git",
@@ -153,6 +153,71 @@
       "source": "./src/clock.ts",
       "types": "./dist/clock.d.ts",
       "default": "./dist/clock.js"
+    },
+    "./language": {
+      "source": "./src/language.ts",
+      "types": "./dist/language.d.ts",
+      "default": "./dist/language.js"
+    },
+    "./content": {
+      "source": "./src/content/repository.ts",
+      "types": "./dist/content/repository.d.ts",
+      "default": "./dist/content/repository.js"
+    },
+    "./content/access": {
+      "source": "./src/content/content-access.ts",
+      "types": "./dist/content/content-access.d.ts",
+      "default": "./dist/content/content-access.js"
+    },
+    "./practice": {
+      "source": "./src/practice/index.ts",
+      "types": "./dist/practice/index.d.ts",
+      "default": "./dist/practice/index.js"
+    },
+    "./practice/engine": {
+      "source": "./src/practice/engine.ts",
+      "types": "./dist/practice/engine.d.ts",
+      "default": "./dist/practice/engine.js"
+    },
+    "./practice/attempt-service": {
+      "source": "./src/practice/attempt-service.ts",
+      "types": "./dist/practice/attempt-service.d.ts",
+      "default": "./dist/practice/attempt-service.js"
+    },
+    "./practice/kit": {
+      "source": "./src/practice/kit.ts",
+      "types": "./dist/practice/kit.d.ts",
+      "default": "./dist/practice/kit.js"
+    },
+    "./practice/signals": {
+      "source": "./src/practice/signals.ts",
+      "types": "./dist/practice/signals.d.ts",
+      "default": "./dist/practice/signals.js"
+    },
+    "./tutor/evaluator": {
+      "source": "./src/tutor/evaluator-service.ts",
+      "types": "./dist/tutor/evaluator-service.d.ts",
+      "default": "./dist/tutor/evaluator-service.js"
+    },
+    "./tutor/memory": {
+      "source": "./src/tutor/memory-service.ts",
+      "types": "./dist/tutor/memory-service.d.ts",
+      "default": "./dist/tutor/memory-service.js"
+    },
+    "./tutor/tutor": {
+      "source": "./src/tutor/tutor-service.ts",
+      "types": "./dist/tutor/tutor-service.d.ts",
+      "default": "./dist/tutor/tutor-service.js"
+    },
+    "./app": {
+      "source": "./src/app/app.ts",
+      "types": "./dist/app/app.d.ts",
+      "default": "./dist/app/app.js"
+    },
+    "./test-clock": {
+      "source": "./src/test-clock.ts",
+      "types": "./dist/test-clock.d.ts",
+      "default": "./dist/test-clock.js"
     }
   },
   "scripts": {
@@ -161,8 +226,10 @@
   },
   "dependencies": {
     "@proginone/ai": "workspace:^",
+    "@proginone/content-schema": "workspace:^",
     "@proginone/exercise-core": "workspace:^",
     "@proginone/learner-store": "workspace:^",
+    "@proginone/learning-engine": "workspace:^",
     "@proginone/shared": "workspace:^",
     "drizzle-orm": "^0.45.4",
     "env-paths": "^4.0.0",

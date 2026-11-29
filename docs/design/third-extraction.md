@@ -5,7 +5,7 @@ JavaScript 앱과 Go 앱의 서버(`apps/server`)와 웹(`apps/web`)에서 실�
 
 - 상태: 검토 중(사용자 방향 승인 2026-11-29, 결정 번호는 JavaScript 저장소의 결정 기록에서 매김)
 - 작성: Go 저장소 작업 세션(AI 초안)
-- 최종 수정: 2026-11-29(2단계를 2a·2b로 나눈 개정)
+- 최종 수정: 2026-11-29(2b 세부 설계)
 - 관련 문서: [D-090, D-096, D-097][decisions], Go 저장소 [G-001][go-decisions]
 
 [decisions]: https://github.com/ProgInOne/javascript/blob/develop/docs/decisions.md
@@ -46,7 +46,6 @@ Go 앱은 JavaScript 앱의 서버와 웹을 복사한 뒤 JavaScript 전용 부
 
 - **앱 전체를 한 번에 옮기기.** 변경이 너무 크고, 두 저장소가 동시에 작업하는 지금 충돌과 회귀 위험이 큽니다.
 - **콘텐츠, 코드 실행, 채점 검사, MDX 실행 컴포넌트.** 언어 저장소에 남깁니다(core의 패키지 규칙).
-- **content.db 읽기(`db/content/repository.ts`).** 두 앱의 차이가 커서(190줄) 2단계에서 다시 봅니다.
 
 ## 설계
 
@@ -56,7 +55,7 @@ Go 앱은 JavaScript 앱의 서버와 웹을 복사한 뒤 JavaScript 전용 부
 |---|---|---|---|
 | 1 | `@proginone/learner-store` | user.db Drizzle 스키마, 마이그레이션(SQL과 저널), 마이그레이션 실행기, 연결, JSON 열 스키마, 저장소 함수(`db/user/*`) | 없음 |
 | 2a | `@proginone/server-kit` | 서버 기반층: 설정 읽기, 로그, 실행 잠금, HTTP 오류·보안·정적 파일, 설정·백업·초기화·AI 제공자 서비스와 그 라우트 | 앱 이름·포트·데이터 폴더, 설정 확장, 보안의 추가 허용 호스트 |
-| 2b | `@proginone/server-kit`(같은 패키지에 추가) | 학습층: content.db 읽기, 학습·복습·연습 서비스, 튜터·평가·메모리 서비스, 앱 구성(`app.ts`)과 그 라우트 | 문제 유형 레지스트리, 실행 방식(클라이언트 결과 또는 서버 `CodeRunner`), 튜터 프로필, 언어별 라우트와 기능 확장 |
+| 2b | `@proginone/server-kit`(같은 패키지에 추가) | 학습층: content.db 읽기, 학습·복습·연습 서비스, 튜터·평가·메모리 서비스, 템플릿 문제, 코드 초안, 연습 돌아보기, 앱 구성(`app.ts`)과 그 라우트 | `LanguageKit`(문제 유형 레지스트리, 실행 방식, 풀이 보기의 언어 유형 부분, 코드 초안 대상), 언어별 라우트와 프로젝트 진행률 |
 | 3 | `@proginone/web-kit` | 앱 셸, 대시보드, 복습, 개념, 목표, 설정, 튜터, 데이터 화면, API 클라이언트 | 문제 렌더러 묶음, 레슨 MDX 컴포넌트, 설정 화면 추가 항목, 언어별 화면 |
 
 1단계가 가장 쉽고 효과가 확실합니다. 언어와 무관하고 거의 똑같기 때문입니다.
@@ -123,14 +122,103 @@ Go 앱은 JavaScript 앱의 서버와 웹을 복사한 뒤 JavaScript 전용 부
 - 공개 API는 하위 경로 `exports`로만 내보냅니다(`@proginone/server-kit/config` 등). 루트 진입점은 두지 않습니다.
 - 첫 릴리스는 minor입니다. 1단계와 함께 나가면 `0.4.0`, 1단계가 먼저 나가면 `0.5.0`입니다.
 
-### 2b: 학습층(개요)
+### 2b: 학습층
 
-세부는 2a를 옮긴 뒤 이 문서의 개정에서 정합니다. 지금 보이는 방향은 아래와 같습니다.
+2026-11-29 2a를 두 앱에 적용한 뒤(JavaScript `develop`, Go 전환 브랜치) 남은 서버 코드를 다시 비교했습니다.
+테스트를 빼면 JavaScript는 약 11,500줄, Go는 약 10,100줄이고, 같은 경로 파일 대부분이 똑같거나 결정 번호 표기만 다릅니다.
 
-- 레지스트리를 `ExerciseRegistry<Run, Plan>`로 주입받고, 실행 결과 얻는 방법을 `RunSource`로 주입받습니다. JavaScript는 요청의 `runResult`를 검증해 쓰고, Go는 서버가 `buildRunPlan` → `CodeRunner`로 실행합니다.
-- 연습 돌아보기처럼 언어와 무관한 기능은 공통으로 옮겨 Go 앱도 받습니다.
-- 프로젝트·코드 초안·템플릿 문제는 JavaScript 앱의 확장으로 남기고, 연습 세트 후보와 라우트에 끼우는 자리를 둡니다.
-- content.db 읽기(`db/content/repository.ts`)는 두 앱의 차이를 먼저 줄인 뒤 옮깁니다.
+학습·연습·복습 서비스는 서로 import합니다(예: 복습이 연습의 `engine`·`kit`·`solution-view`를, 연습이 복습의 `mistake-service`를 씀).
+튜터·평가·메모리 서비스도 연습의 문제 접근과 풀이 보기에 기댑니다.
+그래서 2b는 아래를 한 번에 옮깁니다. 나눠 옮기면 옮긴 쪽이 앱 코드를 import해야 해서 순환이 생깁니다.
+
+| 하위 경로 | 옮기는 파일 | 두 앱의 차이 |
+|---|---|---|
+| `content` | `db/content/repository.ts`, `services/curriculum/content-access.ts` | 템플릿 문제 읽기(JavaScript만), 편집 가능한 레슨 예제 찾기(JavaScript만, `lang` 판정), `leakFingerprints` 출처 |
+| `learning` | `services/learning/*` 12개 | 프로젝트 진행률(JavaScript만, `planning-input`·`daily-plan-service`) |
+| `practice` | `services/practice/*`(`engine`, `kit`, `exercise-service`, `attempt-service`, `practice-set-service`, `signals`, `views`, `weakness`, `solution-view`, `templates`, `code-draft-service`, `index`) | 실행 결과 얻는 방식(`attempt-service` 차이의 대부분), 템플릿 후보, 풀이 보기의 언어 유형 부분, 실행 계획 라우트와 "직접 써 보기"(JavaScript만) |
+| `review` | `services/review/*`(`review-service`, `mistake-service`, `mastery-change-service`, `practice-review-service`) | 연습 돌아보기(JavaScript만, D-098), 템플릿 후보 |
+| `tutor` | `ai/context-source.ts`, `ai/leak-guard.ts`, `services/tutor/*` 3개 | 없음 |
+| `app` | `http/app.ts`, `http/routes/{curriculum,learning,exercises,practice,tutor,drafts}.ts`와 나머지 학습층 라우트 | 언어별 라우트(JavaScript `project`·`/sandbox`, Go `/go`), 보안의 추가 허용 호스트 |
+| `test-clock` | `services/test-clock.ts`(E2E용 시계) | 없음 |
+
+앱에 남는 것:
+
+- `main.ts`, `config/app.ts`, `version.ts`
+- 튜터 프로필(`ai/tutor-profile.ts`). 이미 `@proginone/ai`의 `AiRunner`에 넘기는 값이라 2b에서 따로 주입할 것이 없습니다.
+- 언어 묶음(아래 `LanguageKit`)을 만드는 코드와 언어별 서비스·라우트: JavaScript `project-service`·`runner.ts`, Go `go-service`·`routes/go.ts`
+- 언어 유형을 쓰는 앱 통합 테스트(콘텐츠 픽스처, 답안 도우미)
+
+#### 언어 주입: `LanguageKit`
+
+학습층의 서비스와 앱 구성은 언어 묶음 하나를 받습니다.
+
+```ts
+interface LanguageKit<Run, Plan> {
+  /** 언어 저장소의 `createExerciseRegistry` 결과(D-096). */
+  registry: ExerciseRegistry<Plan>;
+  /** 코드 문제의 실행 결과를 얻는 방식. */
+  runSource: RunSource<Run, Plan>;
+  /** 공통 3종(선택형) 밖의 유형에 대한 풀이·답안 보기. 모르는 유형은 `undefined`. */
+  solutionView?: (typeId: string, spec: unknown) => SolutionView | undefined;
+  answerView?: (typeId: string, spec: unknown, answer: unknown) => AnswerView | undefined;
+  /** 코드 초안을 저장하는 문제 유형과 레슨 예제. */
+  drafts: {
+    exerciseTypes: readonly string[];
+    isEditableExample: (props: Readonly<Record<string, unknown>>) => boolean;
+  };
+}
+
+type RunSource<Run, Plan> =
+  // JavaScript: 브라우저 샌드박스가 실행하고 클라이언트가 결과를 보냄. 서버는 검증만 함.
+  | { kind: 'client'; store: (run: Run) => RunResultJson; statusOf: (run: Run) => string }
+  // Go: 서버가 채점할 때 실행함(G-003). 결과는 저장하지 않음.
+  | { kind: 'server'; runner?: CodeRunner<Plan, Run> };
+
+interface CodeRunner<Plan, Run> {
+  runPlan(plan: Plan): Promise<Run>;
+}
+```
+
+- **레지스트리**: 학습층이 쓰는 문제 함수(`getExerciseType`, `parseSpec`, `parseAnswer`, `redactSpec`, `gradeSubmission`, `buildRunPlan`, `isWritingExercise`, `leakFingerprints`)는 모두 `ExerciseRegistry`에 이미 있습니다. 언어와 무관한 함수(`exerciseOriginOf`, `variantGroupKey`, `parseVariantId`, `seedFromString`, `normalizeLeakText`, `instantiateVariant`, `ExerciseKitError`)는 `@proginone/exercise-core`에서 직접 가져옵니다.
+- **실행 방식**: `POST /attempts`는 한 경로로 합칩니다(`submitGraded`).
+  - `client`: 요청의 `runResult`를 레지스트리의 `parseRun`으로 검증해 채점하고, `store`로 줄여 저장합니다. 실행 계획 라우트(`POST /exercises/:id/run-plan`)를 엽니다.
+  - `server`: 요청에 `runResult`가 있으면 400입니다. 실행이 필요한 문제면 `buildRunPlan` → `runner.runPlan` 결과로 채점하고, `runner`가 없으면 409 `EXERCISE_NOT_RUNNABLE`(`go-unavailable`)입니다. 실행 결과는 저장하지 않습니다.
+  - "직접 써 보기"(`POST /exercises/:id/try-attempts`, D-091)도 같은 방식으로 실행 결과를 얻습니다. 그래서 요청의 `runResult`는 선택 항목이 됩니다(`server`는 보내지 않음). 지금은 JavaScript만 콘텐츠가 있습니다.
+- **풀이 보기**: `solution-view.ts`의 선택형 3종(`mcq_single`, `mcq_multi`, `true_false`)은 공통으로 두고, 나머지 유형은 `solutionView`·`answerView`로 앱이 줍니다. 지금 Go 앱은 코드 유형의 풀이 보기가 비어 있어 "정답 보기"에 아무것도 나오지 않습니다. Go 전환 뒤 Go 저장소의 별도 PR에서 Go 유형의 풀이 보기를 넣습니다.
+- **코드 초안**: 서비스·라우트·저장 함수는 공통입니다. 어떤 문제와 예제가 초안을 갖는지만 `drafts`로 받습니다. JavaScript는 `implement_function`·`fix_bug`·`web_task`와 `lang`이 `js`·`html`·`web`인 예제, Go는 `implement_function`·`fix_bug`와 `lang: go` 예제입니다.
+
+#### 언어와 무관한 JavaScript 기능은 공통으로
+
+- **템플릿 문제**(D-057): 엔진은 `exercise-core`에, content.db 표는 `content-schema`에 이미 있습니다. 읽기(`listTemplates`, 변형 풀기)와 연습 세트 후보(`templates.ts`)를 공통으로 옮깁니다. Go content.db에는 템플릿이 없으므로 후보가 비어 있고, 동작은 지금과 같습니다.
+- **코드 초안**: 위와 같습니다. Go 앱은 서버 쪽을 바로 받고, 웹의 예제 초안 저장은 2b 전환 뒤 Go 저장소에서 따로 붙입니다.
+- **연습 돌아보기**(D-098): 서비스와 `GET /practice-sets/:id/review`를 공통으로 옮깁니다. Go 웹 화면은 3단계(web-kit) 또는 그 전에 Go 저장소에서 붙입니다.
+
+#### 언어별 확장
+
+```ts
+interface AppExtensions {
+  /** `/api/v1` 아래에 더할 라우트(JavaScript `project`, Go `/go`). */
+  apiRoutes?: (api: Hono<AppEnv>) => void;
+  /** API 밖의 라우트(JavaScript `/sandbox`). */
+  rootRoutes?: (app: Hono<AppEnv>) => void;
+  /** 보안 미들웨어의 추가 허용 호스트(2a의 `extraHosts`). */
+  extraHosts?: readonly ExtraHost[];
+}
+```
+
+- 프로젝트(D-048)는 JavaScript의 웹 과제와 묶여 있어 프로젝트 서비스와 라우트는 JavaScript 앱에 남깁니다. 프로젝트 레슨을 연습 세트에서 빼는 규칙과 일일 계획의 진행률 계산은 공통 표(content.db의 프로젝트 문제, user.db의 프로젝트 시도)만 읽으므로 공통으로 옮깁니다.
+- 학습층 서비스 묶음(`createPracticeServices`)은 앱이 만들어 `createApp`에 넘깁니다. 앱은 같은 묶음을 언어별 서비스(예: JavaScript `ProjectService`)에 넘길 수 있습니다.
+
+#### 테스트
+
+- 패키지 테스트는 언어 유형 없이 돌립니다. 공통 3종과 가짜 코드 유형 하나를 등록한 시험용 레지스트리, 그리고 두 `RunSource`를 모두 쓰는 시험용 콘텐츠 픽스처를 패키지의 `src/test`에 둡니다(배포하지 않음). 앱은 자기 언어의 픽스처로 앱 통합 테스트용 도우미를 따로 둡니다.
+- 언어 유형을 쓰는 테스트(풀이 보기, 실행 결과 저장, 코드 채점 흐름)는 각 앱에 남깁니다.
+
+#### 패키지 규칙
+
+- 2a와 같은 패키지 `@proginone/server-kit`에 하위 경로로 더합니다. 의존에 `drizzle-orm`(content.db 읽기), `@proginone/content-schema`, `@proginone/learning-engine`이 더해집니다.
+- 릴리스는 minor `0.5.0`입니다.
+- 2b 작업 중에는 두 앱이 위 표의 파일을 바꾸지 않습니다. 바꿔야 하면 core PR에 함께 넣습니다.
 
 ### 진행 방식
 
@@ -163,7 +251,5 @@ Go 앱은 JavaScript 앱의 서버와 웹을 복사한 뒤 JavaScript 전용 부
 
 ## 미결 사항
 
-- 패키지 이름(`learner-store`)과 하위 경로 구성
-- 2b에서 content.db 읽기의 두 앱 차이를 줄이는 방법
-- 2b의 JavaScript 전용 기능(프로젝트, 코드 초안, 템플릿 문제)을 끼우는 자리의 모양
 - 3단계의 레슨 MDX 컴포넌트 주입 방식(JavaScript의 실행 컴포넌트와 Go의 `RunnableExample`이 다름)
+- Go 웹의 연습 돌아보기·예제 초안 저장 화면을 3단계 전에 Go 저장소에서 붙일지
