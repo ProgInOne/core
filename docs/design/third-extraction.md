@@ -249,8 +249,14 @@ interface AppExtensions {
 | `api` | `api/client.ts`, `api/sse.ts`, `api/queries.ts`의 공통 조회·변경 | JavaScript의 실행 계획·직접 써 보기·프로젝트 조회, Go의 `/go` API는 앱에 남김 |
 | `lib` | `lib/*`(형식, 패널 상태, 클라이언트 오류 보고 등) | 없음 |
 | `drafts` | `features/drafts/*`(브라우저·서버 초안, 저장 훅) | 답안↔파일 변환(JavaScript `{files}`, Go `{code}`↔`main.go`), JavaScript v0.3 옛 초안 읽기 |
-| `shell` | 앱 머리글, 경로 알림, 서버 꺼짐 안내, 단축키 도움말의 틀 | 앱 이름, 단축키 항목 |
+| `shell` | 앱 정체성(`WebKitProvider`), 오류 화면(`AppError`), 조회 상태(`QueryState`), 경로 알림(`RouteAnnouncer`), 로고, 테마 동기화, 레이아웃 클래스 | 앱 이름 |
 | `styles` | `app/*.css` 중 두 앱이 같은 파일(`shell`, `dashboard`, `learning`, `review`, `tutor`, `lesson`) | `practice.css`의 JavaScript 전용 블록(작업대 나누기, `.lesson-try*`, `.project-*`)은 JavaScript에 남김 |
+
+2026-11-30 3a를 구현하며 아래를 고쳤습니다.
+
+- 앱 머리글(`AppHeader`)과 단축키 도움말은 3b로 미룹니다. 머리글이 AI 상태 표시·오늘 목표·테마 전환 같은 화면 조각을 가져오고, 단축키 도움말은 앱의 단축키 항목을 받아야 하기 때문입니다. 서버 꺼짐 안내는 따로 된 컴포넌트가 아니라 화면 문구라서 3b 화면과 함께 옮깁니다.
+- 공통 CSS는 components 층이 아니라 지금처럼 층 없이 가져옵니다(아래 "스타일").
+- `@tanstack/react-query`는 peer 의존입니다(아래 "패키지 규칙").
 
 3b는 화면입니다. 대시보드, 복습(오답 노트·돌아보기), 개념, 목표, 설정, 데이터, AI 설정, 튜터, 연습, 레슨 읽기, 단원 평가를 옮깁니다.
 3a를 옮긴 뒤 두 앱의 화면 차이를 다시 비교해 3b의 세부를 이 문서의 개정에서 정합니다.
@@ -303,7 +309,7 @@ interface WebLanguageKit {
 - **렌더러 묶음**: JavaScript는 `@proginone/exercise-kit-ui`에서, Go는 앱 안의 렌더러에서 묶음을 만듭니다. 묶음이 앱에서 오므로 Go 렌더러를 패키지로 옮길 필요는 없습니다.
 - **실행 방식**: `client`는 지금 JavaScript `PracticeItem`의 실행 계획 받기 → 러너 실행 → 실행 결과를 답과 함께 보내기를 `useItemRunner`로 넘깁니다. `server`는 실행 결과를 보내지 않습니다. 세부 모양은 3b에서 정합니다.
 - **레슨 MDX**: 공통 컴포넌트(`Section`, `Pitfall`, `CompareTable`, `InlineExercise` 등)는 web-kit이 그리고, 이름이 `lessonComponents`에 있으면 그 컴포넌트를 씁니다. 예측 후 실행 설정(`lesson.predictFirst`)은 web-kit이 컨텍스트로 넘깁니다.
-- **앱 정체성**: 앱 이름은 `<WebKitProvider identity={{ name: 'ProgInOne Go' }}>`로 받습니다. 서버의 `AppIdentity`와 같은 값을 씁니다.
+- **앱 정체성**: 앱 이름은 `<WebKitProvider identity={{ displayName: 'ProgInOne Go' }}>`로 받습니다. 서버 `AppIdentity`의 `displayName`과 같은 값입니다.
 
 #### 언어별 확장
 
@@ -313,7 +319,7 @@ interface WebLanguageKit {
 
 #### 스타일
 
-- 공통 화면의 CSS는 web-kit의 CSS 파일로 내보내고, 앱의 `tailwind.css`가 components 층으로 가져옵니다(지금 `ui`·`exercise-ui` CSS와 같은 방식).
+- 공통 화면의 CSS는 web-kit의 CSS 파일(`styles/*.css`)로 내보내고, 앱의 `main.tsx`가 지금처럼 층 없이 가져옵니다. 이 파일들은 처음부터 층 밖에 두어 Tailwind 유틸리티보다 우선했으므로, components 층에 넣으면 우선순위가 바뀝니다(`ui`·`exercise-ui` CSS는 처음부터 components 층).
 - 앱 화면은 Tailwind 유틸리티 클래스를 많이 씁니다. 지금 core 패키지는 유틸리티 없이 자기 CSS만 써서 문제가 없었지만, web-kit의 컴포넌트는 유틸리티를 그대로 옮깁니다. 그래서 앱의 `tailwind.css`에 `@source`로 web-kit의 배포 파일을 읽게 합니다. 3a에서 실제로 클래스가 빠지지 않는지 빌드 결과로 확인합니다.
 
 #### 테스트
@@ -324,7 +330,7 @@ interface WebLanguageKit {
 #### 패키지 규칙
 
 - 새 패키지 `@proginone/web-kit`, 하위 경로 `exports`만 둡니다(`@proginone/web-kit/api` 등).
-- 의존: `@proginone/ui`, `@proginone/exercise-ui`, `@proginone/shared`, `@tanstack/react-query`, `zod`. `react`, `react-dom`, `@tanstack/react-router`는 앱과 한 벌이어야 하므로 peer로 둡니다.
+- 의존: `@proginone/ui`, `@proginone/shared`, `zod`(3b에서 `@proginone/exercise-ui`를 더함). `react`, `react-dom`, `@tanstack/react-query`, `@tanstack/react-router`는 앱과 한 벌이어야 하므로 peer로 둡니다. 쿼리 캐시와 라우터 컨텍스트는 사본이 둘이면 서로 보이지 않습니다.
 - 릴리스는 3a가 minor `0.6.0`, 3b가 그다음 minor입니다.
 - 각 단계 작업 중에는 두 앱이 옮기는 파일을 바꾸지 않습니다. 바꿔야 하면 core PR에 함께 넣습니다.
 
