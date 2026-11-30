@@ -1,0 +1,139 @@
+{
+  "name": "@proginone/web-kit",
+  "version": "0.6.0",
+  "description": "언어 앱 웹의 공통 부분: 기반층(API 조회·변경, 코드 초안 저장, lib, 앱 셸 조각, 공통 CSS). 화면은 3b에서 옮김",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ProgInOne/core.git",
+    "directory": "packages/web-kit"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/test"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./api/client": {
+      "source": "./src/api/client.ts",
+      "types": "./dist/api/client.d.ts",
+      "default": "./dist/api/client.js"
+    },
+    "./api/sse": {
+      "source": "./src/api/sse.ts",
+      "types": "./dist/api/sse.d.ts",
+      "default": "./dist/api/sse.js"
+    },
+    "./api/queries": {
+      "source": "./src/api/queries.ts",
+      "types": "./dist/api/queries.d.ts",
+      "default": "./dist/api/queries.js"
+    },
+    "./lib/client-errors": {
+      "source": "./src/lib/client-errors.ts",
+      "types": "./dist/lib/client-errors.d.ts",
+      "default": "./dist/lib/client-errors.js"
+    },
+    "./lib/format": {
+      "source": "./src/lib/format.ts",
+      "types": "./dist/lib/format.d.ts",
+      "default": "./dist/lib/format.js"
+    },
+    "./lib/panels": {
+      "source": "./src/lib/panels.ts",
+      "types": "./dist/lib/panels.d.ts",
+      "default": "./dist/lib/panels.js"
+    },
+    "./lib/stale-build": {
+      "source": "./src/lib/stale-build.ts",
+      "types": "./dist/lib/stale-build.d.ts",
+      "default": "./dist/lib/stale-build.js"
+    },
+    "./lib/theme": {
+      "source": "./src/lib/theme.ts",
+      "types": "./dist/lib/theme.d.ts",
+      "default": "./dist/lib/theme.js"
+    },
+    "./drafts": {
+      "source": "./src/drafts/drafts.ts",
+      "types": "./dist/drafts/drafts.d.ts",
+      "default": "./dist/drafts/drafts.js"
+    },
+    "./shell/identity": {
+      "source": "./src/shell/identity.tsx",
+      "types": "./dist/shell/identity.d.ts",
+      "default": "./dist/shell/identity.js"
+    },
+    "./shell/AppError": {
+      "source": "./src/shell/AppError.tsx",
+      "types": "./dist/shell/AppError.d.ts",
+      "default": "./dist/shell/AppError.js"
+    },
+    "./shell/QueryState": {
+      "source": "./src/shell/QueryState.tsx",
+      "types": "./dist/shell/QueryState.d.ts",
+      "default": "./dist/shell/QueryState.js"
+    },
+    "./shell/RouteAnnouncer": {
+      "source": "./src/shell/RouteAnnouncer.tsx",
+      "types": "./dist/shell/RouteAnnouncer.d.ts",
+      "default": "./dist/shell/RouteAnnouncer.js"
+    },
+    "./shell/Logo": {
+      "source": "./src/shell/Logo.tsx",
+      "types": "./dist/shell/Logo.d.ts",
+      "default": "./dist/shell/Logo.js"
+    },
+    "./shell/ThemeSync": {
+      "source": "./src/shell/ThemeSync.tsx",
+      "types": "./dist/shell/ThemeSync.d.ts",
+      "default": "./dist/shell/ThemeSync.js"
+    },
+    "./shell/layout": {
+      "source": "./src/shell/layout.ts",
+      "types": "./dist/shell/layout.d.ts",
+      "default": "./dist/shell/layout.js"
+    },
+    "./styles/shell.css": "./src/styles/shell.css",
+    "./styles/dashboard.css": "./src/styles/dashboard.css",
+    "./styles/learning.css": "./src/styles/learning.css",
+    "./styles/review.css": "./src/styles/review.css",
+    "./styles/tutor.css": "./src/styles/tutor.css",
+    "./styles/lesson.css": "./src/styles/lesson.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@proginone/shared": "workspace:^",
+    "@proginone/ui": "workspace:^",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.107.1",
+    "@tanstack/react-router": "^1.170.46",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "^5.107.1",
+    "@tanstack/react-router": "^1.170.46",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.12",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

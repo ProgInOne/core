@@ -5,7 +5,7 @@ JavaScript 앱과 Go 앱의 서버(`apps/server`)와 웹(`apps/web`)에서 실�
 
 - 상태: 검토 중(사용자 방향 승인 2026-11-29, 결정 번호는 JavaScript 저장소의 결정 기록에서 매김)
 - 작성: Go 저장소 작업 세션(AI 초안)
-- 최종 수정: 2026-11-29(2b 세부 설계)
+- 최종 수정: 2026-11-30(3단계 웹 세부 설계)
 - 관련 문서: [D-090, D-096, D-097][decisions], Go 저장소 [G-001][go-decisions]
 
 [decisions]: https://github.com/ProgInOne/javascript/blob/develop/docs/decisions.md
@@ -56,7 +56,8 @@ Go 앱은 JavaScript 앱의 서버와 웹을 복사한 뒤 JavaScript 전용 부
 | 1 | `@proginone/learner-store` | user.db Drizzle 스키마, 마이그레이션(SQL과 저널), 마이그레이션 실행기, 연결, JSON 열 스키마, 저장소 함수(`db/user/*`) | 없음 |
 | 2a | `@proginone/server-kit` | 서버 기반층: 설정 읽기, 로그, 실행 잠금, HTTP 오류·보안·정적 파일, 설정·백업·초기화·AI 제공자 서비스와 그 라우트 | 앱 이름·포트·데이터 폴더, 설정 확장, 보안의 추가 허용 호스트 |
 | 2b | `@proginone/server-kit`(같은 패키지에 추가) | 학습층: content.db 읽기, 학습·복습·연습 서비스, 튜터·평가·메모리 서비스, 템플릿 문제, 코드 초안, 연습 돌아보기, 앱 구성(`app.ts`)과 그 라우트 | `LanguageKit`(문제 유형 레지스트리, 실행 방식, 풀이 보기의 언어 유형 부분, 코드 초안 대상), 언어별 라우트와 프로젝트 진행률 |
-| 3 | `@proginone/web-kit` | 앱 셸, 대시보드, 복습, 개념, 목표, 설정, 튜터, 데이터 화면, API 클라이언트 | 문제 렌더러 묶음, 레슨 MDX 컴포넌트, 설정 화면 추가 항목, 언어별 화면 |
+| 3a | `@proginone/web-kit` | 웹 기반층: API 클라이언트와 공통 조회, 공통 lib, 코드 초안 저장, 앱 셸 부품, 공통 CSS | 앱 정체성(이름), 초안 답안↔파일 변환 |
+| 3b | `@proginone/web-kit`(같은 패키지에 추가) | 화면: 대시보드, 복습, 개념, 목표, 설정, 데이터, 튜터, 연습, 레슨 읽기, 평가 | `WebLanguageKit`(문제 렌더러 묶음, 실행 방식, 레슨 MDX 컴포넌트, 코드 언어 표기), 언어별 화면·설정 항목 |
 
 1단계가 가장 쉽고 효과가 확실합니다. 언어와 무관하고 거의 똑같기 때문입니다.
 2, 3단계는 1단계를 옮겨 본 경험과 그사이 바뀐 차이를 보고 각자 설계 문서(이 문서의 개정)에서 세부를 정합니다.
@@ -220,6 +221,125 @@ interface AppExtensions {
 - 릴리스는 minor `0.5.0`입니다.
 - 2b 작업 중에는 두 앱이 위 표의 파일을 바꾸지 않습니다. 바꿔야 하면 core PR에 함께 넣습니다.
 
+### 3단계: 웹
+
+2026-11-30 두 앱의 `apps/web/src`를 다시 비교했습니다(JavaScript `develop`, Go `develop`).
+두 앱 모두 약 28,000줄이고, 같은 경로 파일 중 91개(약 10,200줄)가 바이트까지 같습니다.
+나머지 63개 중 약 45개는 12줄 이하가 다릅니다. 차이는 대부분 다음 네 가지입니다.
+
+- 주석의 결정 번호 표기(`D-063`/`JS D-063`)
+- 앱 이름("ProgInOne"/"ProgInOne Go"): 머리글, 문서 제목, 서버 꺼짐 안내, 백업 안내
+- 문제 렌더러를 가져오는 곳: JavaScript는 저장소 패키지 `@proginone/exercise-kit-ui`, Go는 앱 안의 `features/practice/exercise.tsx`
+- 과정 언어 표기(`html`·`css`·`javascript`/`go`)
+
+한쪽에만 있는 것은 이렇습니다.
+
+- JavaScript: 프로젝트 화면, 러너(샌드박스 iframe), 직접 써 보기(`TryIt`), 웹 과제 미리보기
+- Go: `features/go/`(툴체인·실행·gofmt API, Go 에디터 언어, 실행 결과 표시), 설정 > Go 실행 환경
+
+크게 갈라진 파일은 `PracticeItem.tsx`(757/613줄)와 `RunnableExampleBlock.tsx`(311/289줄)입니다.
+앞의 것은 실행 방식(브라우저 실행 결과를 함께 보냄 / 서버가 실행) 때문이고, 뒤의 것은 실행기 자체가 다르기 때문입니다.
+
+#### 3a와 3b로 나눔
+
+2단계처럼 기반층과 화면을 나눠 옮깁니다. 화면은 기반층(API 조회, 초안 저장, lib)을 import하므로 기반층을 먼저 옮겨야 순환이 생기지 않습니다.
+
+| 하위 경로 | 3a에 옮기는 것 | 두 앱의 차이 |
+|---|---|---|
+| `api` | `api/client.ts`, `api/sse.ts`, `api/queries.ts`의 공통 조회·변경 | JavaScript의 실행 계획·직접 써 보기·프로젝트 조회, Go의 `/go` API는 앱에 남김 |
+| `lib` | `lib/*`(형식, 패널 상태, 클라이언트 오류 보고 등) | 없음 |
+| `drafts` | `features/drafts/*`(브라우저·서버 초안, 저장 훅) | 답안↔파일 변환(JavaScript `{files}`, Go `{code}`↔`main.go`), JavaScript v0.3 옛 초안 읽기 |
+| `shell` | 앱 정체성(`WebKitProvider`), 오류 화면(`AppError`), 조회 상태(`QueryState`), 경로 알림(`RouteAnnouncer`), 로고, 테마 동기화, 레이아웃 클래스 | 앱 이름 |
+| `styles` | `app/*.css` 중 두 앱이 같은 파일(`shell`, `dashboard`, `learning`, `review`, `tutor`, `lesson`) | `practice.css`의 JavaScript 전용 블록(작업대 나누기, `.lesson-try*`, `.project-*`)은 JavaScript에 남김 |
+
+2026-11-30 3a를 구현하며 아래를 고쳤습니다.
+
+- 앱 머리글(`AppHeader`)과 단축키 도움말은 3b로 미룹니다. 머리글이 AI 상태 표시·오늘 목표·테마 전환 같은 화면 조각을 가져오고, 단축키 도움말은 앱의 단축키 항목을 받아야 하기 때문입니다. 서버 꺼짐 안내는 따로 된 컴포넌트가 아니라 화면 문구라서 3b 화면과 함께 옮깁니다.
+- 공통 CSS는 components 층이 아니라 지금처럼 층 없이 가져옵니다(아래 "스타일").
+- `@tanstack/react-query`는 peer 의존입니다(아래 "패키지 규칙").
+
+3b는 화면입니다. 대시보드, 복습(오답 노트·돌아보기), 개념, 목표, 설정, 데이터, AI 설정, 튜터, 연습, 레슨 읽기, 단원 평가를 옮깁니다.
+3a를 옮긴 뒤 두 앱의 화면 차이를 다시 비교해 3b의 세부를 이 문서의 개정에서 정합니다.
+아래는 3b까지 내다본 주입 지점과 원칙입니다.
+
+#### 라우트는 앱에 남김
+
+두 앱은 TanStack Router의 파일 라우트를 씁니다. Vite 플러그인이 앱의 `src/routes`만 읽어 `routeTree.gen.ts`를 만들므로, 라우트 파일은 패키지로 옮길 수 없습니다.
+
+- 라우트 파일은 앱에 두고, 본문은 web-kit의 화면 컴포넌트를 부르는 얇은 파일로 줄입니다(예: `routes/review/index.tsx` → `<ReviewHub />`).
+- 화면 안의 `<Link to="…">`는 앱의 `Register` 선언을 볼 수 없어 경로 타입 검사가 느슨해집니다. 그래서 web-kit은 자기가 쓰는 경로 목록(`WEB_KIT_ROUTES`)을 내보내고, 각 앱은 그 경로가 모두 자기 라우트 트리에 있는지 테스트로 확인합니다.
+- 큰 라우트 본문(`learn/$lessonId.tsx`, `onboarding.tsx`, `courses/$courseId.tsx`)은 화면 컴포넌트로 옮기고, 언어별 부분(JavaScript의 프로젝트 모드)은 주입 지점으로 받습니다.
+
+#### 언어 주입: `WebLanguageKit`
+
+화면은 언어 묶음 하나를 React 컨텍스트(`<WebLanguageProvider kit={…}>`)로 받습니다. 서버의 `LanguageKit`과 짝을 이룹니다.
+
+```ts
+interface WebLanguageKit {
+  /** 문제 렌더러 묶음(D-096·D-097의 언어 저장소 렌더러). */
+  exercises: {
+    parsePublicSpec(typeId: string, spec: unknown): RenderableExercise | null;
+    initialAnswer(exercise: RenderableExercise): unknown;
+    isAnswerReady(exercise: RenderableExercise, answer: unknown): boolean;
+    notReadyReason(exercise: RenderableExercise): string;
+    Renderer: ComponentType<ExerciseRendererProps>;
+    /** 유형 이름(오답 노트, 돌아보기, 문제 머리, 평가 결과). */
+    typeLabels: Readonly<Record<string, string>>;
+    /** 에디터에서 푸는 유형: 초안 저장, 확신도 규칙, 작업대 배치. */
+    codeTypes: ReadonlySet<string>;
+    /** 레슨 본문 안 이해도 확인에 쓰는 유형. */
+    inlineTypes: ReadonlySet<string>;
+    /** 초안 파일 ↔ 답안. */
+    draftFiles(answer: unknown): CodeDraftFile[] | null;
+    answerFromDraft(files: readonly CodeDraftFile[]): unknown;
+  };
+  /** 코드 문제의 실행 방식. 서버 `RunSource`와 같은 값이어야 합니다. */
+  run:
+    | { kind: 'client'; useItemRunner: (view: ExerciseView) => ItemRunner }
+    | { kind: 'server' };
+  /** 레슨 MDX의 언어별 컴포넌트(실행 예제, 직접 써 보기, 참고 문서 링크). */
+  lessonComponents: Readonly<Record<string, ComponentType<LessonComponentProps>>>;
+  /** 코드 블록·과정 목록의 언어 표기. */
+  codeLanguage: { keyOf(lang: string | null): string | null; courseLabels: Readonly<Record<string, string>> };
+  /** 튜터에게 넘기는 내 코드·마지막 실행 결과(없으면 보내지 않음). */
+  tutorContext?: { codeOf(answer: unknown): string | null; runSummaryOf?(run: unknown): string | null };
+}
+```
+
+- **렌더러 묶음**: JavaScript는 `@proginone/exercise-kit-ui`에서, Go는 앱 안의 렌더러에서 묶음을 만듭니다. 묶음이 앱에서 오므로 Go 렌더러를 패키지로 옮길 필요는 없습니다.
+- **실행 방식**: `client`는 지금 JavaScript `PracticeItem`의 실행 계획 받기 → 러너 실행 → 실행 결과를 답과 함께 보내기를 `useItemRunner`로 넘깁니다. `server`는 실행 결과를 보내지 않습니다. 세부 모양은 3b에서 정합니다.
+- **레슨 MDX**: 공통 컴포넌트(`Section`, `Pitfall`, `CompareTable`, `InlineExercise` 등)는 web-kit이 그리고, 이름이 `lessonComponents`에 있으면 그 컴포넌트를 씁니다. 예측 후 실행 설정(`lesson.predictFirst`)은 web-kit이 컨텍스트로 넘깁니다.
+- **앱 정체성**: 앱 이름은 `<WebKitProvider identity={{ displayName: 'ProgInOne Go' }}>`로 받습니다. 서버 `AppIdentity`의 `displayName`과 같은 값입니다.
+
+#### 언어별 확장
+
+- **설정**: 설정 메뉴의 추가 항목(Go "Go 실행 환경")과 학습 방식의 추가 묶음은 앱이 넘깁니다. "자동 완성"은 두 앱 모두 있으므로 공통입니다.
+- **단축키 도움말**: 공통 항목에 앱의 항목(JavaScript 실행·포맷, Parsons 키)을 더합니다.
+- **언어별 화면**: 프로젝트(JavaScript), 설정 > Go 실행 환경(Go)은 앱에 남깁니다.
+
+#### 스타일
+
+- 공통 화면의 CSS는 web-kit의 CSS 파일(`styles/*.css`)로 내보내고, 앱의 `main.tsx`가 지금처럼 층 없이 가져옵니다. 이 파일들은 처음부터 층 밖에 두어 Tailwind 유틸리티보다 우선했으므로, components 층에 넣으면 우선순위가 바뀝니다(`ui`·`exercise-ui` CSS는 처음부터 components 층).
+- 앱 화면은 Tailwind 유틸리티 클래스를 많이 씁니다. 지금 core 패키지는 유틸리티 없이 자기 CSS만 써서 문제가 없었지만, web-kit의 컴포넌트는 유틸리티를 그대로 옮깁니다. 그래서 앱의 `tailwind.css`에 `@source`로 web-kit의 배포 파일을 읽게 합니다. 3a에서 실제로 클래스가 빠지지 않는지 빌드 결과로 확인합니다.
+
+#### 테스트
+
+- 패키지 테스트는 언어 유형 없이 돌립니다. 선택형 3종만 그리는 시험용 `WebLanguageKit`과 시험용 라우트 트리를 `src/test`에 둡니다(배포하지 않음).
+- 앱은 자기 `render-app.tsx`(자기 라우트 트리)와 픽스처를 유지하고, 언어 유형과 언어별 화면 테스트를 둡니다.
+
+#### 패키지 규칙
+
+- 새 패키지 `@proginone/web-kit`, 하위 경로 `exports`만 둡니다(`@proginone/web-kit/api` 등).
+- 의존: `@proginone/ui`, `@proginone/shared`, `zod`(3b에서 `@proginone/exercise-ui`를 더함). `react`, `react-dom`, `@tanstack/react-query`, `@tanstack/react-router`는 앱과 한 벌이어야 하므로 peer로 둡니다. 쿼리 캐시와 라우터 컨텍스트는 사본이 둘이면 서로 보이지 않습니다.
+- 릴리스는 3a가 minor `0.6.0`, 3b가 그다음 minor입니다.
+- 각 단계 작업 중에는 두 앱이 옮기는 파일을 바꾸지 않습니다. 바꿔야 하면 core PR에 함께 넣습니다.
+
+#### 검토한 대안
+
+- **라우트 트리를 패키지가 코드로 만들기**(코드 기반 라우트 함수 내보내기): 경로 타입이 정확해지지만, 두 앱 모두 파일 라우트와 자동 코드 분할을 버려야 하고 앱별 라우트를 끼우는 방식이 복잡해집니다. 고르지 않습니다.
+- **Go 렌더러를 Go 저장소 패키지로 옮겨 JavaScript와 모양 맞추기**: 묶음을 앱에서 넘기는 한 위치는 상관없으므로 3단계의 조건으로 두지 않습니다. 필요해지면 Go 저장소에서 따로 정합니다.
+- **화면 하나씩 옮기기**: PR은 작아지지만, 화면이 공유하는 조회·초안·lib를 옮길 때마다 앱 import가 얽힙니다. 기반층을 먼저(3a) 옮깁니다.
+
 ### 진행 방식
 
 1. 이 문서를 core에 PR로 올리고, 결정은 JavaScript 저장소의 결정 기록에 번호를 매겨 남깁니다.
@@ -251,5 +371,5 @@ interface AppExtensions {
 
 ## 미결 사항
 
-- 3단계의 레슨 MDX 컴포넌트 주입 방식(JavaScript의 실행 컴포넌트와 Go의 `RunnableExample`이 다름)
-- Go 웹의 연습 돌아보기·예제 초안 저장 화면을 3단계 전에 Go 저장소에서 붙일지
+- 3b의 `PracticeItem` 나누기 세부(실행 방식 훅의 모양). 3a를 옮긴 뒤 두 앱의 차이를 다시 비교해 3b 개정에서 정합니다.
+- jsdom 테스트 준비 파일(`jsdom-setup.ts`)을 어디서 한 벌로 줄지(지금 `ui`·JavaScript `exercise-kit-ui`·Go 앱에 세 벌)
