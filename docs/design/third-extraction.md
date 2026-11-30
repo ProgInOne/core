@@ -259,8 +259,39 @@ interface AppExtensions {
 - `@tanstack/react-query`는 peer 의존입니다(아래 "패키지 규칙").
 
 3b는 화면입니다. 대시보드, 복습(오답 노트·돌아보기), 개념, 목표, 설정, 데이터, AI 설정, 튜터, 연습, 레슨 읽기, 단원 평가를 옮깁니다.
-3a를 옮긴 뒤 두 앱의 화면 차이를 다시 비교해 3b의 세부를 이 문서의 개정에서 정합니다.
-아래는 3b까지 내다본 주입 지점과 원칙입니다.
+3a를 옮긴 뒤 두 앱의 화면 차이를 다시 비교해 아래 "3b 개정"에서 세부를 정했습니다.
+
+#### 3b 개정: 다시 비교한 결과와 나누는 방식
+
+2026-11-30 3a를 옮긴 두 앱(JavaScript `develop`, Go `develop`)의 `apps/web/src`를 다시 비교했습니다.
+화면 쪽(`features/*`, `routes/*`, `app/AppHeader.tsx`)은 테스트를 빼고 약 14,000줄이고, 테스트가 아닌 같은 파일이 61개(약 6,700줄)입니다.
+나머지 차이는 다섯 갈래입니다.
+
+| 갈래 | 예 | 받는 곳 |
+|---|---|---|
+| 앱 이름이 든 문구 | 머리글 로고 라벨, 서버에 연결할 수 없다는 대시보드 안내, 백업 폴더 안내 | `useAppIdentity().displayName` |
+| 언어 표기 | 코드 블록 강조 언어(`Markdown`, `parts`), 과정 목록 언어 이름, 참고 문서 이름("MDN 문서"/"참고 문서") | `WebLanguageKit.codeLanguage`, `texts` |
+| 문제 유형 | 유형 이름, 코드 유형, 본문 안 이해도 확인 유형, 렌더러가 코드를 직접 보여 주는 유형 | `WebLanguageKit.exercises` |
+| 실행 방식 | JavaScript `PracticeItem`의 실행 계획 → 러너 실행 → 결과 보내기, 웹 과제 미리보기, 튜터에 보내는 실행 결과 | `WebLanguageKit.run`(`client`일 때만 `useItemRuntime`) |
+| 언어별 문구·항목 | 레슨 단계 이름("직접 해 보기"/"예제 따라가기"), 해설 절 이름, 자동 완성·작업대 테마 설명, 단축키 항목, 설정 메뉴 항목 | `texts`, 확장 지점 |
+
+`practice`는 개념·복습·평가·튜터가 모두 가져오는 허브입니다(유형 이름, `Markdown`, 채점 결과 표시).
+그래서 화면을 아래에서 위로 세 번에 나눠 옮깁니다. 각 단계는 앞 단계만 가져옵니다.
+
+| 단계 | 옮기는 것 | 대략 |
+|---|---|---|
+| 3b-1 | `WebLanguageProvider`와 `WebLanguageKit`, 연습 공통 조각(`model`의 유형 이름 조회, `Markdown`, `parts`, `useActiveTime`), 숙련도·과정 진도·활동 시간, 목표, 설정(테마 전환 포함), 단축키 도움말, AI 설정·상태 표시, 데이터, 앱 머리글 | 4,000줄 |
+| 3b-2 | 대시보드, 개념, 복습(오답 노트·약점·진도), 단원 평가, 튜터, 온보딩, 과정 화면 | 6,100줄 |
+| 3b-3 | 연습 세트와 문제(`PracticeSession`, `PracticeItem`, 돌아보기), 레슨 읽기(`LessonBody`, 이해도 확인 슬롯), `learn/$lessonId` 본문 | 3,800줄 |
+
+각 단계는 3a처럼 core PR → `next` → 두 앱 전환 → 정식 minor 릴리스(`0.7.0`, `0.8.0`, `0.9.0`)로 끝냅니다. 한 단계 동안만 그 단계의 파일을 앱에서 고치지 않으면 됩니다.
+
+정해야 할 동작 차이는 두 가지입니다.
+
+- **코드 문제의 확신도**: JavaScript는 테스트로 채점하는 코드 문제에서 첫 제출에만 확신도를 묻고, Go는 매번 묻습니다. JavaScript의 규칙(코드 유형은 첫 제출만)을 공통으로 씁니다. 다시 제출할 때마다 묻는 것은 같은 문제를 고쳐 가는 중이라 의미가 약하기 때문입니다. Go에는 동작 변경입니다.
+- **실패 안내 문구**: "실행 환경 문제로 이번 제출은 기록하지 않았어요"(JavaScript)와 "이번 제출은 기록하지 않았어요"(Go)는 실행 방식에서 갈립니다. `run.kind`가 `client`일 때만 "실행 환경" 문구를 씁니다.
+
+"작성형" 배지(`view.writing`)는 공통 API 값이라 공통으로 둡니다. Go 콘텐츠에는 아직 없습니다.
 
 #### 라우트는 앱에 남김
 
@@ -282,40 +313,68 @@ interface WebLanguageKit {
     initialAnswer(exercise: RenderableExercise): unknown;
     isAnswerReady(exercise: RenderableExercise, answer: unknown): boolean;
     notReadyReason(exercise: RenderableExercise): string;
-    Renderer: ComponentType<ExerciseRendererProps>;
+    /** 공통 props(문제, 답, onChange, disabled, 채점 결과, 저장 상태)에 `useItemRuntime`의 props를 더해 받음. */
+    Renderer: ComponentType<KitRendererProps>;
     /** 유형 이름(오답 노트, 돌아보기, 문제 머리, 평가 결과). */
     typeLabels: Readonly<Record<string, string>>;
-    /** 에디터에서 푸는 유형: 초안 저장, 확신도 규칙, 작업대 배치. */
+    /** 에디터에서 푸는 유형: 초안 저장, 확신도 규칙(첫 제출만). */
     codeTypes: ReadonlySet<string>;
     /** 레슨 본문 안 이해도 확인에 쓰는 유형. */
     inlineTypes: ReadonlySet<string>;
+    /** 렌더러가 문제 코드를 직접 보여 주는 유형(공통 코드 블록을 그리지 않음). */
+    codeInSpec: ReadonlySet<string>;
+    /** 채점 체크 문구(`FeedbackBanner`의 `checkLabels`). */
+    checkLabels?: CheckLabels;
     /** 초안 파일 ↔ 답안. */
     draftFiles(answer: unknown): CodeDraftFile[] | null;
     answerFromDraft(files: readonly CodeDraftFile[]): unknown;
   };
   /** 코드 문제의 실행 방식. 서버 `RunSource`와 같은 값이어야 합니다. */
   run:
-    | { kind: 'client'; useItemRunner: (view: ExerciseView) => ItemRunner }
+    | { kind: 'client'; useItemRuntime: (item: ItemRuntimeInput) => ItemRuntime }
     | { kind: 'server' };
-  /** 레슨 MDX의 언어별 컴포넌트(실행 예제, 직접 써 보기, 참고 문서 링크). */
+  /** 코드 문제의 배치(JavaScript 작업대 나누기). 없으면 한 열. */
+  CodeItemLayout?: ComponentType<{ typeId: string; problem: ReactNode; work: ReactNode }>;
+  /** 레슨 MDX의 언어별 컴포넌트(`RunnableExample`, `TryIt`, `MdnLink`). */
   lessonComponents: Readonly<Record<string, ComponentType<LessonComponentProps>>>;
   /** 코드 블록·과정 목록의 언어 표기. */
-  codeLanguage: { keyOf(lang: string | null): string | null; courseLabels: Readonly<Record<string, string>> };
-  /** 튜터에게 넘기는 내 코드·마지막 실행 결과(없으면 보내지 않음). */
-  tutorContext?: { codeOf(answer: unknown): string | null; runSummaryOf?(run: unknown): string | null };
+  codeLanguage: {
+    keyOf(courseLang: string | null, code: string): string | null;
+    fenceLangs: ReadonlySet<string>;
+    courseLabels: Readonly<Record<string, string>>;
+  };
+  /** 언어에 따라 다른 문구. 빠진 항목은 web-kit 기본 문구. */
+  texts?: Partial<WebKitTexts>;
+}
+
+/** `client` 실행: 문제 하나의 러너 상태. */
+interface ItemRuntime {
+  /** 렌더러에 그대로 넘길 props(실행·멈춤 버튼, 실행 결과, 미리보기). */
+  rendererProps: Readonly<Record<string, unknown>>;
+  /** 채점 요청 직전: 답안을 실행해 시도 본문에 더할 값(`runResult`). */
+  beforeSubmit(answer: unknown): Promise<{ runResult?: unknown }>;
+  afterGraded?(): void;
+  reset(): void;
+  /** 렌더러 아래의 실행 상태 문구. */
+  note: string | null;
+  /** 튜터에 보낼 내 코드·마지막 실행 결과. */
+  tutor: { code(): unknown; run(): unknown; hasRun: boolean };
 }
 ```
 
 - **렌더러 묶음**: JavaScript는 `@proginone/exercise-kit-ui`에서, Go는 앱 안의 렌더러에서 묶음을 만듭니다. 묶음이 앱에서 오므로 Go 렌더러를 패키지로 옮길 필요는 없습니다.
-- **실행 방식**: `client`는 지금 JavaScript `PracticeItem`의 실행 계획 받기 → 러너 실행 → 실행 결과를 답과 함께 보내기를 `useItemRunner`로 넘깁니다. `server`는 실행 결과를 보내지 않습니다. 세부 모양은 3b에서 정합니다.
-- **레슨 MDX**: 공통 컴포넌트(`Section`, `Pitfall`, `CompareTable`, `InlineExercise` 등)는 web-kit이 그리고, 이름이 `lessonComponents`에 있으면 그 컴포넌트를 씁니다. 예측 후 실행 설정(`lesson.predictFirst`)은 web-kit이 컨텍스트로 넘깁니다.
+- **실행 방식**: `client`는 지금 JavaScript `PracticeItem`의 실행 계획 받기 → 러너 실행 → 실행 결과를 답과 함께 보내기를 `useItemRuntime`으로 넘깁니다. 웹 과제 미리보기와 예측 문제의 "실제로 실행해 보기"도 `rendererProps`로 갑니다. `server`는 런타임 훅이 없고, 렌더러가 필요한 실행(Go "실행" 버튼)을 스스로 합니다. 튜터에 보내는 코드·실행 결과와 AI 설정의 "내 코드와 마지막 실행 결과" 안내는 `client`일 때만 있습니다.
+- **레슨 MDX**: 공통 컴포넌트(`Section`, `Pitfall`, `CompareTable`, `InlineExercise` 등)는 web-kit이 그리고, 이름이 `lessonComponents`에 있으면 그 컴포넌트를 씁니다. 언어 컴포넌트는 MDX props와 레슨 컨텍스트(레슨 ID, 예제 초안, 예측 건너뛰기 허용 여부)를 받습니다. 예측 후 실행 설정(`lesson.predictFirst`)은 web-kit이 읽어 컨텍스트로 넘깁니다.
 - **앱 정체성**: 앱 이름은 `<WebKitProvider identity={{ displayName: 'ProgInOne Go' }}>`로 받습니다. 서버 `AppIdentity`의 `displayName`과 같은 값입니다.
 
 #### 언어별 확장
 
-- **설정**: 설정 메뉴의 추가 항목(Go "Go 실행 환경")과 학습 방식의 추가 묶음은 앱이 넘깁니다. "자동 완성"은 두 앱 모두 있으므로 공통입니다.
-- **단축키 도움말**: 공통 항목에 앱의 항목(JavaScript 실행·포맷, Parsons 키)을 더합니다.
-- **언어별 화면**: 프로젝트(JavaScript), 설정 > Go 실행 환경(Go)은 앱에 남깁니다.
+확장은 `WebLanguageKit`과 함께 `<WebLanguageProvider extensions={…}>`로 받습니다.
+
+- **설정**: 설정 메뉴의 추가 항목(Go "Go 실행 환경")은 `settingsMenu`로 넘기고, 그 화면의 라우트 파일은 앱에 둡니다. "자동 완성"은 두 앱 모두 있으므로 공통이고, 설명 문구만 `texts`입니다.
+- **단축키 도움말**: 공통 항목에 앱의 `shortcutGroups`(JavaScript 예제 실행·코드 실행·포맷·Parsons 키)를 더합니다.
+- **연습 모드 대체**: `learn/$lessonId`의 연습 모드를 앱이 대신 그릴 수 있게 `practiceModeOverride(lesson)`를 둡니다(JavaScript 프로젝트 단원). `null`이면 공통 연습 세트입니다.
+- **언어별 화면**: 프로젝트(JavaScript), 설정 > Go 실행 환경(Go), 직접 써 보기(JavaScript `TryItSlot`), 실행 예제(두 앱의 `RunnableExampleBlock`)는 앱에 남깁니다.
 
 #### 스타일
 
@@ -326,12 +385,13 @@ interface WebLanguageKit {
 
 - 패키지 테스트는 언어 유형 없이 돌립니다. 선택형 3종만 그리는 시험용 `WebLanguageKit`과 시험용 라우트 트리를 `src/test`에 둡니다(배포하지 않음).
 - 앱은 자기 `render-app.tsx`(자기 라우트 트리)와 픽스처를 유지하고, 언어 유형과 언어별 화면 테스트를 둡니다.
+- 화면 테스트는 언어와 무관한 것을 web-kit으로 옮깁니다. 두 앱의 픽스처(`practice-fixtures`, `learning-fixtures`)는 문제 유형과 과정 이름만 다르므로, web-kit은 선택형만 쓰는 픽스처를 두고 앱은 언어 유형이 들어간 경우만 테스트합니다.
 
 #### 패키지 규칙
 
 - 새 패키지 `@proginone/web-kit`, 하위 경로 `exports`만 둡니다(`@proginone/web-kit/api` 등).
 - 의존: `@proginone/ui`, `@proginone/shared`, `zod`(3b에서 `@proginone/exercise-ui`를 더함). `react`, `react-dom`, `@tanstack/react-query`, `@tanstack/react-router`는 앱과 한 벌이어야 하므로 peer로 둡니다. 쿼리 캐시와 라우터 컨텍스트는 사본이 둘이면 서로 보이지 않습니다.
-- 릴리스는 3a가 minor `0.6.0`, 3b가 그다음 minor입니다.
+- 릴리스는 3a가 minor `0.6.0`, 3b-1·3b-2·3b-3이 각각 그다음 minor입니다.
 - 각 단계 작업 중에는 두 앱이 옮기는 파일을 바꾸지 않습니다. 바꿔야 하면 core PR에 함께 넣습니다.
 
 #### 검토한 대안
@@ -371,5 +431,4 @@ interface WebLanguageKit {
 
 ## 미결 사항
 
-- 3b의 `PracticeItem` 나누기 세부(실행 방식 훅의 모양). 3a를 옮긴 뒤 두 앱의 차이를 다시 비교해 3b 개정에서 정합니다.
 - jsdom 테스트 준비 파일(`jsdom-setup.ts`)을 어디서 한 벌로 줄지(지금 `ui`·JavaScript `exercise-kit-ui`·Go 앱에 세 벌)
