@@ -1,6 +1,6 @@
 {
   "name": "@proginone/web-kit",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "언어 앱 웹의 공통 부분: 기반층(API 조회·변경, 코드 초안 저장, lib, 앱 셸 조각, 공통 CSS). 화면은 3b에서 옮김",
   "type": "module",
   "repository": {
