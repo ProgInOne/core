@@ -293,6 +293,13 @@ interface AppExtensions {
 
 "작성형" 배지(`view.writing`)는 공통 API 값이라 공통으로 둡니다. Go 콘텐츠에는 아직 없습니다.
 
+2026-11-30 3b-1을 구현하며 아래를 정했습니다.
+
+- `WebLanguageKit`은 단계마다 그 단계 화면이 쓰는 항목만 더합니다. 3b-1은 `exercises.typeLabels`, `run.kind`, `codeLanguage.keyOf`·`fenceKey`, `texts`입니다. 아래 인터페이스는 3b-3까지 모은 모양입니다.
+- Markdown 코드 울타리는 집합(`fenceLangs`) 대신 `fenceKey(lang)`로 받습니다. `javascript`→`js`, `golang`→`go`처럼 별칭을 언어가 정하기 때문입니다.
+- 단축키 도움말의 "코드 에디터" 묶음(⇧⌥F 포맷, Esc 다음 Tab)은 공통 `CodeEditor`의 기능이라 공통입니다. 앱 항목은 `shortcutItems`로 같은 제목의 묶음 끝에 붙습니다.
+- 앱 설정 메뉴 항목(`settingsMenu`)은 "AI" 다음에 놓입니다.
+
 #### 라우트는 앱에 남김
 
 두 앱은 TanStack Router의 파일 라우트를 씁니다. Vite 플러그인이 앱의 `src/routes`만 읽어 `routeTree.gen.ts`를 만들므로, 라우트 파일은 패키지로 옮길 수 없습니다.
@@ -340,7 +347,7 @@ interface WebLanguageKit {
   /** 코드 블록·과정 목록의 언어 표기. */
   codeLanguage: {
     keyOf(courseLang: string | null, code: string): string | null;
-    fenceLangs: ReadonlySet<string>;
+    fenceKey(lang: string): string | null;
     courseLabels: Readonly<Record<string, string>>;
   };
   /** 언어에 따라 다른 문구. 빠진 항목은 web-kit 기본 문구. */
