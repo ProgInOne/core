@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
-const UI_TESTS = 'packages/{ui,exercise-ui,web-kit}/src/**/*.test.{ts,tsx}';
+const UI_TESTS = 'packages/{ui,exercise-ui}/src/**/*.test.{ts,tsx}';
+const WEB_KIT_TESTS = 'packages/web-kit/src/**/*.test.{ts,tsx}';
 
 export default defineConfig({
   resolve: {
@@ -19,7 +20,7 @@ export default defineConfig({
           name: 'node',
           environment: 'node',
           include: ['packages/*/{src,scripts}/**/*.test.{ts,tsx}', 'tools/*.test.ts'],
-          exclude: ['**/node_modules/**', UI_TESTS],
+          exclude: ['**/node_modules/**', UI_TESTS, WEB_KIT_TESTS],
         },
       },
       {
@@ -30,6 +31,16 @@ export default defineConfig({
           environment: 'jsdom',
           include: [UI_TESTS],
           setupFiles: ['packages/ui/src/test/setup.ts'],
+        },
+      },
+      {
+        // Screens of the language apps; their tests use jest-dom matchers like the apps'.
+        extends: true,
+        test: {
+          name: 'web-kit',
+          environment: 'jsdom',
+          include: [WEB_KIT_TESTS],
+          setupFiles: ['packages/ui/src/test/setup.ts', 'packages/web-kit/src/test/setup.ts'],
         },
       },
     ],
