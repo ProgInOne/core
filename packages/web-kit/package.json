@@ -1,7 +1,7 @@
 {
   "name": "@proginone/web-kit",
-  "version": "0.6.0",
-  "description": "언어 앱 웹의 공통 부분: 기반층(API 조회·변경, 코드 초안 저장, lib, 앱 셸 조각, 공통 CSS). 화면은 3b에서 옮김",
+  "version": "0.7.0",
+  "description": "언어 앱 웹의 공통 부분: 기반층(API 조회·변경, 코드 초안, lib, 셸, 공통 CSS)과 화면(3b-1: 언어 묶음, 연습 공통 조각, 목표·설정·단축키·AI 설정·데이터·머리글)",
   "type": "module",
   "repository": {
     "type": "git",
@@ -102,6 +102,161 @@
       "types": "./dist/shell/layout.d.ts",
       "default": "./dist/shell/layout.js"
     },
+    "./activity/useActivityHeartbeat": {
+      "source": "./src/activity/useActivityHeartbeat.ts",
+      "types": "./dist/activity/useActivityHeartbeat.d.ts",
+      "default": "./dist/activity/useActivityHeartbeat.js"
+    },
+    "./ai/AIStatusIndicator": {
+      "source": "./src/ai/AIStatusIndicator.tsx",
+      "types": "./dist/ai/AIStatusIndicator.d.ts",
+      "default": "./dist/ai/AIStatusIndicator.js"
+    },
+    "./ai/AiSettings": {
+      "source": "./src/ai/AiSettings.tsx",
+      "types": "./dist/ai/AiSettings.d.ts",
+      "default": "./dist/ai/AiSettings.js"
+    },
+    "./ai/LoginDialog": {
+      "source": "./src/ai/LoginDialog.tsx",
+      "types": "./dist/ai/LoginDialog.d.ts",
+      "default": "./dist/ai/LoginDialog.js"
+    },
+    "./ai/api": {
+      "source": "./src/ai/api.ts",
+      "types": "./dist/ai/api.d.ts",
+      "default": "./dist/ai/api.js"
+    },
+    "./ai/status": {
+      "source": "./src/ai/status.ts",
+      "types": "./dist/ai/status.d.ts",
+      "default": "./dist/ai/status.js"
+    },
+    "./course-progress/progress": {
+      "source": "./src/course-progress/progress.tsx",
+      "types": "./dist/course-progress/progress.d.ts",
+      "default": "./dist/course-progress/progress.js"
+    },
+    "./data/LocationDialog": {
+      "source": "./src/data/LocationDialog.tsx",
+      "types": "./dist/data/LocationDialog.d.ts",
+      "default": "./dist/data/LocationDialog.js"
+    },
+    "./data/ResetSection": {
+      "source": "./src/data/ResetSection.tsx",
+      "types": "./dist/data/ResetSection.d.ts",
+      "default": "./dist/data/ResetSection.js"
+    },
+    "./data/RestoreDialog": {
+      "source": "./src/data/RestoreDialog.tsx",
+      "types": "./dist/data/RestoreDialog.d.ts",
+      "default": "./dist/data/RestoreDialog.js"
+    },
+    "./data/format": {
+      "source": "./src/data/format.ts",
+      "types": "./dist/data/format.d.ts",
+      "default": "./dist/data/format.js"
+    },
+    "./goals/GoalForm": {
+      "source": "./src/goals/GoalForm.tsx",
+      "types": "./dist/goals/GoalForm.d.ts",
+      "default": "./dist/goals/GoalForm.js"
+    },
+    "./goals/GoalRing": {
+      "source": "./src/goals/GoalRing.tsx",
+      "types": "./dist/goals/GoalRing.d.ts",
+      "default": "./dist/goals/GoalRing.js"
+    },
+    "./goals/HeaderGoal": {
+      "source": "./src/goals/HeaderGoal.tsx",
+      "types": "./dist/goals/HeaderGoal.d.ts",
+      "default": "./dist/goals/HeaderGoal.js"
+    },
+    "./goals/pace": {
+      "source": "./src/goals/pace.ts",
+      "types": "./dist/goals/pace.d.ts",
+      "default": "./dist/goals/pace.js"
+    },
+    "./language": {
+      "source": "./src/language/language.tsx",
+      "types": "./dist/language/language.d.ts",
+      "default": "./dist/language/language.js"
+    },
+    "./mastery/MasteryIcon": {
+      "source": "./src/mastery/MasteryIcon.tsx",
+      "types": "./dist/mastery/MasteryIcon.d.ts",
+      "default": "./dist/mastery/MasteryIcon.js"
+    },
+    "./practice/Markdown": {
+      "source": "./src/practice/Markdown.tsx",
+      "types": "./dist/practice/Markdown.d.ts",
+      "default": "./dist/practice/Markdown.js"
+    },
+    "./practice/hooks": {
+      "source": "./src/practice/hooks.ts",
+      "types": "./dist/practice/hooks.d.ts",
+      "default": "./dist/practice/hooks.js"
+    },
+    "./practice/model": {
+      "source": "./src/practice/model.ts",
+      "types": "./dist/practice/model.d.ts",
+      "default": "./dist/practice/model.js"
+    },
+    "./practice/parts": {
+      "source": "./src/practice/parts.tsx",
+      "types": "./dist/practice/parts.d.ts",
+      "default": "./dist/practice/parts.js"
+    },
+    "./routes": {
+      "source": "./src/routes.ts",
+      "types": "./dist/routes.d.ts",
+      "default": "./dist/routes.js"
+    },
+    "./screens/settings/appearance": {
+      "source": "./src/screens/settings/appearance.tsx",
+      "types": "./dist/screens/settings/appearance.d.ts",
+      "default": "./dist/screens/settings/appearance.js"
+    },
+    "./screens/settings/data": {
+      "source": "./src/screens/settings/data.tsx",
+      "types": "./dist/screens/settings/data.d.ts",
+      "default": "./dist/screens/settings/data.js"
+    },
+    "./screens/settings/goals": {
+      "source": "./src/screens/settings/goals.tsx",
+      "types": "./dist/screens/settings/goals.d.ts",
+      "default": "./dist/screens/settings/goals.js"
+    },
+    "./screens/settings/layout": {
+      "source": "./src/screens/settings/layout.tsx",
+      "types": "./dist/screens/settings/layout.d.ts",
+      "default": "./dist/screens/settings/layout.js"
+    },
+    "./screens/settings/learning": {
+      "source": "./src/screens/settings/learning.tsx",
+      "types": "./dist/screens/settings/learning.d.ts",
+      "default": "./dist/screens/settings/learning.js"
+    },
+    "./settings/ThemeToggle": {
+      "source": "./src/settings/ThemeToggle.tsx",
+      "types": "./dist/settings/ThemeToggle.d.ts",
+      "default": "./dist/settings/ThemeToggle.js"
+    },
+    "./settings/useSaveSetting": {
+      "source": "./src/settings/useSaveSetting.ts",
+      "types": "./dist/settings/useSaveSetting.d.ts",
+      "default": "./dist/settings/useSaveSetting.js"
+    },
+    "./shell/AppHeader": {
+      "source": "./src/shell/AppHeader.tsx",
+      "types": "./dist/shell/AppHeader.d.ts",
+      "default": "./dist/shell/AppHeader.js"
+    },
+    "./shortcuts/ShortcutHelp": {
+      "source": "./src/shortcuts/ShortcutHelp.tsx",
+      "types": "./dist/shortcuts/ShortcutHelp.d.ts",
+      "default": "./dist/shortcuts/ShortcutHelp.js"
+    },
     "./styles/shell.css": "./src/styles/shell.css",
     "./styles/dashboard.css": "./src/styles/dashboard.css",
     "./styles/learning.css": "./src/styles/learning.css",
@@ -114,8 +269,10 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@proginone/exercise-ui": "workspace:^",
     "@proginone/shared": "workspace:^",
     "@proginone/ui": "workspace:^",
+    "lucide-react": "^1.73.0",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
@@ -128,6 +285,7 @@
     "@tanstack/react-query": "^5.107.1",
     "@tanstack/react-router": "^1.170.46",
     "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.12",
     "@types/react": "^19.3.0",
