@@ -26,11 +26,16 @@ import {
 import { ConceptScreen } from '../screens/concept.tsx';
 import { CourseScreen } from '../screens/courses/course.tsx';
 import { CourseListScreen } from '../screens/courses/list.tsx';
-import { dashboardBeforeLoad, DashboardScreen } from '../screens/dashboard.tsx';
-import { OnboardingScreen, validateOnboardingSearch } from '../screens/onboarding.tsx';
+import { DashboardScreen } from '../screens/dashboard.tsx';
+import { OnboardingScreen } from '../screens/onboarding.tsx';
 import { MistakeScreen } from '../screens/review/mistake.tsx';
-import { MistakesScreen, validateMistakeSearch } from '../screens/review/mistakes.tsx';
+import { MistakesScreen } from '../screens/review/mistakes.tsx';
 import { ReviewProgressScreen } from '../screens/review/progress.tsx';
+import {
+  dashboardBeforeLoad,
+  validateMistakeSearch,
+  validateOnboardingSearch,
+} from '../screens/route-options.ts';
 import { ReviewTodayScreen } from '../screens/review/today.tsx';
 import { ReviewWeakScreen } from '../screens/review/weak.tsx';
 import { AppearanceSettings } from '../screens/settings/appearance.tsx';

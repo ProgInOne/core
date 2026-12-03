@@ -382,6 +382,11 @@
       "types": "./dist/screens/review/weak.d.ts",
       "default": "./dist/screens/review/weak.js"
     },
+    "./screens/route-options": {
+      "source": "./src/screens/route-options.ts",
+      "types": "./dist/screens/route-options.d.ts",
+      "default": "./dist/screens/route-options.js"
+    },
     "./tutor/AiHint": {
       "source": "./src/tutor/AiHint.tsx",
       "types": "./dist/tutor/AiHint.d.ts",

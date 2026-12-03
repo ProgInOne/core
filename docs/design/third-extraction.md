@@ -302,7 +302,7 @@ interface AppExtensions {
 
 2026-12-04 3b-2를 구현하며 아래를 정했습니다(사용자 승인).
 
-- 라우트 값(경로 인자, 검색값)은 라우트 파일이 화면에 props로 넘깁니다. 화면이 라우터 훅을 `strict: false`로 직접 읽으면 타입이 느슨해지고 경로 이름이 바뀌어도 잡히지 않기 때문입니다. 검색값 검사(`validateMistakeSearch`, `validateOnboardingSearch`)와 첫 실행 온보딩으로 보내기(`dashboardBeforeLoad`)는 web-kit이 내보내고 라우트가 그대로 씁니다.
+- 라우트 값(경로 인자, 검색값)은 라우트 파일이 화면에 props로 넘깁니다. 화면이 라우터 훅을 `strict: false`로 직접 읽으면 타입이 느슨해지고 경로 이름이 바뀌어도 잡히지 않기 때문입니다. 검색값 검사(`validateMistakeSearch`, `validateOnboardingSearch`)와 첫 실행 온보딩으로 보내기(`dashboardBeforeLoad`)는 web-kit이 `screens/route-options`로 내보내고 라우트가 그대로 씁니다. 라우트 코드 분할은 라우트 옵션을 첫 화면 번들에 남기고 화면만 지연 로드하므로, 옵션 함수는 화면 모듈과 따로 둡니다(같이 두면 화면 전체가 첫 화면 번들에 들어감).
 - 튜터는 계획대로 3b-2에서 옮깁니다. 튜터를 쓰는 화면은 모두 3b-3이라, web-kit은 튜터 범위만 정해 두는 시험 화면(`/tutor`)에서 서랍 자체를 테스트합니다. 연습 화면을 거쳐야 하는 테스트(AI 힌트, 오답 AI 설명, 단원 평가 진행)는 3b-3까지 앱에 둡니다.
 - 과정 목록의 언어 이름은 `codeLanguage.courseLabels`, 개념 상세의 참고 문서 링크 문구는 `texts.referenceDocs`, 대시보드의 서버 연결 안내는 `displayName`에서 옵니다. 두 앱 모두 화면에서 달라지는 것은 없습니다.
 - `review/session/$setId`는 연습 세트 화면을 쓰므로 3b-3까지 앱에 둡니다.
