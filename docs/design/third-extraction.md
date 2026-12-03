@@ -300,6 +300,13 @@ interface AppExtensions {
 - 단축키 도움말의 "코드 에디터" 묶음(⇧⌥F 포맷, Esc 다음 Tab)은 공통 `CodeEditor`의 기능이라 공통입니다. 앱 항목은 `shortcutItems`로 같은 제목의 묶음 끝에 붙습니다.
 - 앱 설정 메뉴 항목(`settingsMenu`)은 "AI" 다음에 놓입니다.
 
+2026-12-04 3b-2를 구현하며 아래를 정했습니다(사용자 승인).
+
+- 라우트 값(경로 인자, 검색값)은 라우트 파일이 화면에 props로 넘깁니다. 화면이 라우터 훅을 `strict: false`로 직접 읽으면 타입이 느슨해지고 경로 이름이 바뀌어도 잡히지 않기 때문입니다. 검색값 검사(`validateMistakeSearch`, `validateOnboardingSearch`)와 첫 실행 온보딩으로 보내기(`dashboardBeforeLoad`)는 web-kit이 내보내고 라우트가 그대로 씁니다.
+- 튜터는 계획대로 3b-2에서 옮깁니다. 튜터를 쓰는 화면은 모두 3b-3이라, web-kit은 튜터 범위만 정해 두는 시험 화면(`/tutor`)에서 서랍 자체를 테스트합니다. 연습 화면을 거쳐야 하는 테스트(AI 힌트, 오답 AI 설명, 단원 평가 진행)는 3b-3까지 앱에 둡니다.
+- 과정 목록의 언어 이름은 `codeLanguage.courseLabels`, 개념 상세의 참고 문서 링크 문구는 `texts.referenceDocs`, 대시보드의 서버 연결 안내는 `displayName`에서 옵니다. 두 앱 모두 화면에서 달라지는 것은 없습니다.
+- `review/session/$setId`는 연습 세트 화면을 쓰므로 3b-3까지 앱에 둡니다.
+
 #### 라우트는 앱에 남김
 
 두 앱은 TanStack Router의 파일 라우트를 씁니다. Vite 플러그인이 앱의 `src/routes`만 읽어 `routeTree.gen.ts`를 만들므로, 라우트 파일은 패키지로 옮길 수 없습니다.

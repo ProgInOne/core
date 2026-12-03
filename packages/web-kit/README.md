@@ -1,7 +1,7 @@
 # @proginone/web-kit
 
 언어 앱 웹(React)의 공통 부분입니다. 3차 분리 3단계의 [설계 문서](/docs/design/third-extraction.md#3단계-웹)대로 두 번에 나눠 옮깁니다.
-3a(기반층)와 3b-1(언어 묶음과 첫 화면들)이 있습니다. 대시보드·개념·복습·평가·튜터는 3b-2, 연습과 레슨 읽기는 3b-3에서 옮깁니다.
+3a(기반층), 3b-1(언어 묶음과 첫 화면들), 3b-2(대시보드·개념·복습·평가·튜터·온보딩·과정 화면)가 있습니다. 연습과 레슨 읽기는 3b-3에서 옮깁니다.
 설치 방법은 [언어 저장소에서 쓰기](/docs/guides/consuming.md)에 있습니다.
 
 ## 구성
@@ -23,14 +23,33 @@
 | `settings/*`, `screens/settings/*` | 설정 레이아웃(`SettingsLayout`), 학습 목표·학습 방식·화면·데이터 설정 화면, 테마 전환, 설정 저장 훅 |
 | `ai/*`, `data/*` | AI 설정·상태 표시·로그인, 백업·복원·초기화 |
 | `shortcuts/ShortcutHelp`, `shell/AppHeader` | 단축키 도움말, 앱 머리글 |
+| `dashboard/*`, `concepts/*`, `review/*`, `assessment/Assessment` | 대시보드(오늘의 학습, 개념 지도, 최근 활동, 세트 시작 `useStartSet`), 개념 상세·시트, 복습 허브(오답 노트, 약점 집중, 숙련도 변화), 단원 평가 시작·결과 |
+| `tutor/*` | 튜터 서랍(`TutorProvider`, `useTutorScope`, `TutorLayout`, `TutorButton`), AI 힌트, 오답 AI 설명, 선택해서 질문하기 |
+| `screens/*` | 라우트 본문: 대시보드(`dashboardBeforeLoad`), 개념, 과정 목록·상세, 온보딩, 오늘의 복습·약점·진도·오답 노트·오답 상세 |
 
 ## 앱이 하는 일
 
 - **앱 정체성**: 루트 레이아웃을 `<WebKitProvider identity={{ displayName: 'ProgInOne Go' }}>`로 감쌉니다. 서버 `AppIdentity`의 `displayName`과 같은 값입니다. `RouteAnnouncer`는 문서 제목 끝에 이 이름을 붙입니다.
 - **답안 ↔ 초안 파일**: 초안은 파일 목록(`CodeDraftFile[]`)으로 저장합니다. 답안을 파일로 바꾸고 되돌리는 일은 앱이 합니다(JavaScript `{ files }`, Go `{ code }` ↔ `main.go`). 앱의 옛 초안 형식은 `LOCAL_DRAFT_PREFIX` 아래 키로 앱이 직접 읽습니다. `clearAllLocalDrafts`는 이 접두사의 키를 모두 지웁니다.
-- **언어 묶음**: 루트 레이아웃을 `<WebLanguageProvider kit={…} extensions={…}>`로 감쌉니다. 3b-1의 `WebLanguageKit`은 유형 이름(`exercises.typeLabels`), 실행 방식(`run.kind`), 코드 언어 표기(`codeLanguage.keyOf`·`fenceKey`), 문구(`texts`)입니다. 3b-2·3b-3에서 연습·레슨에 필요한 항목이 더해집니다.
+- **언어 묶음**: 루트 레이아웃을 `<WebLanguageProvider kit={…} extensions={…}>`로 감쌉니다. 지금 `WebLanguageKit`은 유형 이름(`exercises.typeLabels`), 실행 방식(`run.kind`), 코드 언어 표기(`codeLanguage.keyOf`·`fenceKey`·`courseLabels`), 문구(`texts`)입니다. 3b-3에서 연습·레슨에 필요한 항목이 더해집니다.
 - **확장**: 앱에만 있는 설정 화면은 `extensions.settingsMenu`(메뉴에서 "AI" 다음)로, 앱의 단축키는 `extensions.shortcutItems`(같은 제목의 묶음 끝)로 넘깁니다.
-- **라우트**: 라우트 파일은 앱에 두고 본문은 이 패키지의 화면을 부릅니다(예: `/settings/learning` → `LearningSettings`, `/settings` → `SettingsLayout`). 앱은 `WEB_KIT_ROUTES`가 모두 자기 라우트 트리에 있는지 테스트합니다.
+- **라우트**: 라우트 파일은 앱에 두고 본문은 이 패키지의 화면을 부릅니다(예: `/settings/learning` → `LearningSettings`, `/settings` → `SettingsLayout`). 경로 인자와 검색값은 라우트가 props로 넘기고, 검색값 검사는 이 패키지의 함수를 `validateSearch`에 그대로 씁니다. 앱은 `WEB_KIT_ROUTES`가 모두 자기 라우트 트리에 있는지 테스트합니다.
+
+```tsx
+// apps/web/src/routes/review/mistakes/index.tsx
+export const Route = createFileRoute('/review/mistakes/')({
+  validateSearch: validateMistakeSearch,
+  component: function MistakesPage() {
+    const navigate = useNavigate();
+    return (
+      <MistakesScreen
+        search={Route.useSearch()}
+        onSearchChange={(next) => void navigate({ to: '/review/mistakes', search: next, replace: true })}
+      />
+    );
+  },
+});
+```
 - **CSS**: `styles/*.css`는 지금처럼 층 없이(unlayered) `main.tsx`에서 가져옵니다. 층에 넣으면 Tailwind 유틸리티와의 우선순위가 바뀝니다.
 - **Tailwind 클래스**: `shell/layout`과 `RouteAnnouncer`는 앱의 Tailwind 유틸리티(`type-h1`, `sr-only` 등)를 씁니다. 앱의 `tailwind.css`에 `@source`로 이 패키지의 `dist`를 더해, 빌드가 이 클래스를 빠뜨리지 않게 합니다.
 
@@ -43,4 +62,4 @@
 
 ## 테스트
 
-`src/test`에 시험용 SSE 응답, 선택형만 쓰는 시험용 언어(`TEST_LANGUAGE`), 앱 루트를 흉내 낸 시험용 라우트 트리(`renderApp`)가 있습니다(배포하지 않음). 테마 초기화 스크립트(`public/theme-init.js`)와 `lib/theme`이 같은 규칙인지는 그 스크립트를 가진 앱이 테스트합니다.
+`src/test`에 시험용 SSE 응답, 선택형만 쓰는 시험용 언어(`TEST_LANGUAGE`)와 픽스처, 앱 루트를 흉내 낸 시험용 라우트 트리(`renderApp`)가 있습니다(배포하지 않음). 아직 앱에 있는 화면(레슨, 복습 세트)은 자리 표시 라우트이고, 튜터는 `/tutor` 시험 화면에서 테스트합니다. 연습 화면을 거쳐야 하는 테스트(AI 힌트, 오답 AI 설명, 단원 평가 진행)는 3b-3까지 앱에 둡니다. 테마 초기화 스크립트(`public/theme-init.js`)와 `lib/theme`이 같은 규칙인지는 그 스크립트를 가진 앱이 테스트합니다.

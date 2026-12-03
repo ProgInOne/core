@@ -5,8 +5,17 @@
  */
 export const WEB_KIT_ROUTES = [
   '/',
+  '/onboarding',
   '/courses',
+  '/courses/$courseId',
+  '/learn/$lessonId',
+  '/concepts/$conceptId',
   '/review',
+  '/review/weak',
+  '/review/progress',
+  '/review/mistakes',
+  '/review/mistakes/$exerciseId',
+  '/review/session/$setId',
   '/settings/goals',
   '/settings/learning',
   '/settings/ai',
