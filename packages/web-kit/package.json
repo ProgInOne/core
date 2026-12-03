@@ -1,7 +1,7 @@
 {
   "name": "@proginone/web-kit",
   "version": "0.7.0",
-  "description": "언어 앱 웹의 공통 부분: 기반층(API 조회·변경, 코드 초안, lib, 셸, 공통 CSS)과 화면(3b-1: 언어 묶음, 연습 공통 조각, 목표·설정·단축키·AI 설정·데이터·머리글)",
+  "description": "언어 앱 웹의 공통 부분: 기반층(API 조회·변경, 코드 초안, lib, 셸, 공통 CSS)과 화면(3b-1: 언어 묶음, 연습 공통 조각, 목표·설정·단축키·AI 설정·데이터·머리글; 3b-2: 대시보드·개념·복습·단원 평가·튜터·온보딩·과정 화면)",
   "type": "module",
   "repository": {
     "type": "git",
@@ -256,6 +256,181 @@
       "source": "./src/shortcuts/ShortcutHelp.tsx",
       "types": "./dist/shortcuts/ShortcutHelp.d.ts",
       "default": "./dist/shortcuts/ShortcutHelp.js"
+    },
+    "./assessment/Assessment": {
+      "source": "./src/assessment/Assessment.tsx",
+      "types": "./dist/assessment/Assessment.d.ts",
+      "default": "./dist/assessment/Assessment.js"
+    },
+    "./concepts/ConceptDetailView": {
+      "source": "./src/concepts/ConceptDetailView.tsx",
+      "types": "./dist/concepts/ConceptDetailView.d.ts",
+      "default": "./dist/concepts/ConceptDetailView.js"
+    },
+    "./concepts/ConceptSheet": {
+      "source": "./src/concepts/ConceptSheet.tsx",
+      "types": "./dist/concepts/ConceptSheet.d.ts",
+      "default": "./dist/concepts/ConceptSheet.js"
+    },
+    "./concepts/RelatedExercises": {
+      "source": "./src/concepts/RelatedExercises.tsx",
+      "types": "./dist/concepts/RelatedExercises.d.ts",
+      "default": "./dist/concepts/RelatedExercises.js"
+    },
+    "./concepts/explain": {
+      "source": "./src/concepts/explain.ts",
+      "types": "./dist/concepts/explain.d.ts",
+      "default": "./dist/concepts/explain.js"
+    },
+    "./dashboard/Dashboard": {
+      "source": "./src/dashboard/Dashboard.tsx",
+      "types": "./dist/dashboard/Dashboard.d.ts",
+      "default": "./dist/dashboard/Dashboard.js"
+    },
+    "./dashboard/RecentActivity": {
+      "source": "./src/dashboard/RecentActivity.tsx",
+      "types": "./dist/dashboard/RecentActivity.d.ts",
+      "default": "./dist/dashboard/RecentActivity.js"
+    },
+    "./dashboard/plan": {
+      "source": "./src/dashboard/plan.ts",
+      "types": "./dist/dashboard/plan.d.ts",
+      "default": "./dist/dashboard/plan.js"
+    },
+    "./dashboard/useStartSet": {
+      "source": "./src/dashboard/useStartSet.ts",
+      "types": "./dist/dashboard/useStartSet.d.ts",
+      "default": "./dist/dashboard/useStartSet.js"
+    },
+    "./review/MasteryChangesView": {
+      "source": "./src/review/MasteryChangesView.tsx",
+      "types": "./dist/review/MasteryChangesView.d.ts",
+      "default": "./dist/review/MasteryChangesView.js"
+    },
+    "./review/MistakeDetailView": {
+      "source": "./src/review/MistakeDetailView.tsx",
+      "types": "./dist/review/MistakeDetailView.d.ts",
+      "default": "./dist/review/MistakeDetailView.js"
+    },
+    "./review/MistakeNotes": {
+      "source": "./src/review/MistakeNotes.tsx",
+      "types": "./dist/review/MistakeNotes.d.ts",
+      "default": "./dist/review/MistakeNotes.js"
+    },
+    "./review/ReviewHub": {
+      "source": "./src/review/ReviewHub.tsx",
+      "types": "./dist/review/ReviewHub.d.ts",
+      "default": "./dist/review/ReviewHub.js"
+    },
+    "./review/WeakFocus": {
+      "source": "./src/review/WeakFocus.tsx",
+      "types": "./dist/review/WeakFocus.d.ts",
+      "default": "./dist/review/WeakFocus.js"
+    },
+    "./review/format": {
+      "source": "./src/review/format.ts",
+      "types": "./dist/review/format.d.ts",
+      "default": "./dist/review/format.js"
+    },
+    "./screens/concept": {
+      "source": "./src/screens/concept.tsx",
+      "types": "./dist/screens/concept.d.ts",
+      "default": "./dist/screens/concept.js"
+    },
+    "./screens/courses/course": {
+      "source": "./src/screens/courses/course.tsx",
+      "types": "./dist/screens/courses/course.d.ts",
+      "default": "./dist/screens/courses/course.js"
+    },
+    "./screens/courses/list": {
+      "source": "./src/screens/courses/list.tsx",
+      "types": "./dist/screens/courses/list.d.ts",
+      "default": "./dist/screens/courses/list.js"
+    },
+    "./screens/dashboard": {
+      "source": "./src/screens/dashboard.tsx",
+      "types": "./dist/screens/dashboard.d.ts",
+      "default": "./dist/screens/dashboard.js"
+    },
+    "./screens/onboarding": {
+      "source": "./src/screens/onboarding.tsx",
+      "types": "./dist/screens/onboarding.d.ts",
+      "default": "./dist/screens/onboarding.js"
+    },
+    "./screens/review/mistake": {
+      "source": "./src/screens/review/mistake.tsx",
+      "types": "./dist/screens/review/mistake.d.ts",
+      "default": "./dist/screens/review/mistake.js"
+    },
+    "./screens/review/mistakes": {
+      "source": "./src/screens/review/mistakes.tsx",
+      "types": "./dist/screens/review/mistakes.d.ts",
+      "default": "./dist/screens/review/mistakes.js"
+    },
+    "./screens/review/progress": {
+      "source": "./src/screens/review/progress.tsx",
+      "types": "./dist/screens/review/progress.d.ts",
+      "default": "./dist/screens/review/progress.js"
+    },
+    "./screens/review/today": {
+      "source": "./src/screens/review/today.tsx",
+      "types": "./dist/screens/review/today.d.ts",
+      "default": "./dist/screens/review/today.js"
+    },
+    "./screens/review/weak": {
+      "source": "./src/screens/review/weak.tsx",
+      "types": "./dist/screens/review/weak.d.ts",
+      "default": "./dist/screens/review/weak.js"
+    },
+    "./tutor/AiHint": {
+      "source": "./src/tutor/AiHint.tsx",
+      "types": "./dist/tutor/AiHint.d.ts",
+      "default": "./dist/tutor/AiHint.js"
+    },
+    "./tutor/AiMistakeExplanation": {
+      "source": "./src/tutor/AiMistakeExplanation.tsx",
+      "types": "./dist/tutor/AiMistakeExplanation.d.ts",
+      "default": "./dist/tutor/AiMistakeExplanation.js"
+    },
+    "./tutor/TutorContext": {
+      "source": "./src/tutor/TutorContext.tsx",
+      "types": "./dist/tutor/TutorContext.d.ts",
+      "default": "./dist/tutor/TutorContext.js"
+    },
+    "./tutor/TutorDrawer": {
+      "source": "./src/tutor/TutorDrawer.tsx",
+      "types": "./dist/tutor/TutorDrawer.d.ts",
+      "default": "./dist/tutor/TutorDrawer.js"
+    },
+    "./tutor/TutorLayout": {
+      "source": "./src/tutor/TutorLayout.tsx",
+      "types": "./dist/tutor/TutorLayout.d.ts",
+      "default": "./dist/tutor/TutorLayout.js"
+    },
+    "./tutor/TutorMessageItem": {
+      "source": "./src/tutor/TutorMessageItem.tsx",
+      "types": "./dist/tutor/TutorMessageItem.d.ts",
+      "default": "./dist/tutor/TutorMessageItem.js"
+    },
+    "./tutor/announce": {
+      "source": "./src/tutor/announce.ts",
+      "types": "./dist/tutor/announce.d.ts",
+      "default": "./dist/tutor/announce.js"
+    },
+    "./tutor/api": {
+      "source": "./src/tutor/api.ts",
+      "types": "./dist/tutor/api.d.ts",
+      "default": "./dist/tutor/api.js"
+    },
+    "./tutor/selection": {
+      "source": "./src/tutor/selection.ts",
+      "types": "./dist/tutor/selection.d.ts",
+      "default": "./dist/tutor/selection.js"
+    },
+    "./tutor/useTutorConversation": {
+      "source": "./src/tutor/useTutorConversation.ts",
+      "types": "./dist/tutor/useTutorConversation.d.ts",
+      "default": "./dist/tutor/useTutorConversation.js"
     },
     "./styles/shell.css": "./src/styles/shell.css",
     "./styles/dashboard.css": "./src/styles/dashboard.css",
