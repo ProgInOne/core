@@ -24,9 +24,9 @@ import { useAiStatus } from '../ai/api.ts';
 import { draftOf, GoalFields, requestOf, type GoalDraft } from '../goals/GoalForm.tsx';
 import { blockTitle } from '../dashboard/plan.ts';
 import { formatMinutes } from '../lib/format.ts';
+import { ONBOARDING_STEPS, type OnboardingStep } from './route-options.ts';
 
-const STEPS = ['welcome', 'goal', 'experience', 'ai', 'start'] as const;
-export type OnboardingStep = (typeof STEPS)[number];
+const STEPS = ONBOARDING_STEPS;
 type Step = OnboardingStep;
 
 /** Steps shown in the stepper (the welcome screen comes before it). */
@@ -36,16 +36,6 @@ const STEPPER: readonly { step: Step; label: string }[] = [
   { step: 'ai', label: 'AI' },
   { step: 'start', label: '시작' },
 ];
-
-/** The `/onboarding` route's `validateSearch`: the step lives in the address. */
-export function validateOnboardingSearch(search: Record<string, unknown>): {
-  step?: OnboardingStep;
-} {
-  const step = search['step'];
-  return typeof step === 'string' && (STEPS as readonly string[]).includes(step)
-    ? { step: step as Step }
-    : {};
-}
 
 /**
  * First-run onboarding (ui-ux.md#온보딩과-목표-설정): 환영 → 목표 → 경험 수준 → AI 연결(선택) →

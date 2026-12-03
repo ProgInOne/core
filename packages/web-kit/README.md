@@ -25,7 +25,7 @@
 | `shortcuts/ShortcutHelp`, `shell/AppHeader` | 단축키 도움말, 앱 머리글 |
 | `dashboard/*`, `concepts/*`, `review/*`, `assessment/Assessment` | 대시보드(오늘의 학습, 개념 지도, 최근 활동, 세트 시작 `useStartSet`), 개념 상세·시트, 복습 허브(오답 노트, 약점 집중, 숙련도 변화), 단원 평가 시작·결과 |
 | `tutor/*` | 튜터 서랍(`TutorProvider`, `useTutorScope`, `TutorLayout`, `TutorButton`), AI 힌트, 오답 AI 설명, 선택해서 질문하기 |
-| `screens/*` | 라우트 본문: 대시보드(`dashboardBeforeLoad`), 개념, 과정 목록·상세, 온보딩, 오늘의 복습·약점·진도·오답 노트·오답 상세 |
+| `screens/*` | 라우트 본문: 대시보드, 개념, 과정 목록·상세, 온보딩, 오늘의 복습·약점·진도·오답 노트·오답 상세. 라우트 옵션(`dashboardBeforeLoad`, `validateOnboardingSearch`, `validateMistakeSearch`)은 `screens/route-options` |
 
 ## 앱이 하는 일
 
@@ -33,7 +33,7 @@
 - **답안 ↔ 초안 파일**: 초안은 파일 목록(`CodeDraftFile[]`)으로 저장합니다. 답안을 파일로 바꾸고 되돌리는 일은 앱이 합니다(JavaScript `{ files }`, Go `{ code }` ↔ `main.go`). 앱의 옛 초안 형식은 `LOCAL_DRAFT_PREFIX` 아래 키로 앱이 직접 읽습니다. `clearAllLocalDrafts`는 이 접두사의 키를 모두 지웁니다.
 - **언어 묶음**: 루트 레이아웃을 `<WebLanguageProvider kit={…} extensions={…}>`로 감쌉니다. 지금 `WebLanguageKit`은 유형 이름(`exercises.typeLabels`), 실행 방식(`run.kind`), 코드 언어 표기(`codeLanguage.keyOf`·`fenceKey`·`courseLabels`), 문구(`texts`)입니다. 3b-3에서 연습·레슨에 필요한 항목이 더해집니다.
 - **확장**: 앱에만 있는 설정 화면은 `extensions.settingsMenu`(메뉴에서 "AI" 다음)로, 앱의 단축키는 `extensions.shortcutItems`(같은 제목의 묶음 끝)로 넘깁니다.
-- **라우트**: 라우트 파일은 앱에 두고 본문은 이 패키지의 화면을 부릅니다(예: `/settings/learning` → `LearningSettings`, `/settings` → `SettingsLayout`). 경로 인자와 검색값은 라우트가 props로 넘기고, 검색값 검사는 이 패키지의 함수를 `validateSearch`에 그대로 씁니다. 앱은 `WEB_KIT_ROUTES`가 모두 자기 라우트 트리에 있는지 테스트합니다.
+- **라우트**: 라우트 파일은 앱에 두고 본문은 이 패키지의 화면을 부릅니다(예: `/settings/learning` → `LearningSettings`, `/settings` → `SettingsLayout`). 경로 인자와 검색값은 라우트가 props로 넘기고, `beforeLoad`·`validateSearch`에는 `screens/route-options`의 함수를 그대로 씁니다. 라우트 옵션은 첫 화면 번들에 남고 화면만 지연 로드되므로, 옵션 함수는 화면 모듈에서 가져오지 않습니다(화면 전체가 첫 화면 번들에 들어감). 앱은 `WEB_KIT_ROUTES`가 모두 자기 라우트 트리에 있는지 테스트합니다.
 
 ```tsx
 // apps/web/src/routes/review/mistakes/index.tsx
