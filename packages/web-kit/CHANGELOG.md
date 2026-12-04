@@ -1,5 +1,18 @@
 # @proginone/web-kit
 
+## 0.8.0
+
+### Minor Changes
+
+- 8231e4f: web-kit에 대시보드·개념·복습·단원 평가·튜터·온보딩·과정 화면을 옮겼습니다(3차 분리 3b-2). 라우트 본문은 `screens/*`의 화면 컴포넌트(`DashboardScreen`과 `dashboardBeforeLoad`, `ConceptScreen`, `CourseListScreen`, `CourseScreen`, `OnboardingScreen`과 `validateOnboardingSearch`, `ReviewTodayScreen`, `ReviewWeakScreen`, `ReviewProgressScreen`, `MistakesScreen`과 `validateMistakeSearch`, `MistakeScreen`)이고, 라우트 값(경로 인자, 검색값)은 props로 받습니다. `WebLanguageKit`에 과정 언어 이름(`codeLanguage.courseLabels`, 필수)과 참고 문서 링크 문구(`texts.referenceDocs`)를 더했습니다. 대시보드의 서버 연결 안내는 앱 이름(`displayName`)을 씁니다. `WEB_KIT_ROUTES`에 이 화면들이 링크하는 경로를 더했습니다.
+- 0c0fc6e: 라우트 옵션(`dashboardBeforeLoad`, `validateOnboardingSearch`, `validateMistakeSearch`)을 화면 모듈에서 `screens/route-options`로 옮겼습니다. 라우트 코드 분할은 옵션을 첫 화면 번들에 남기고 화면만 지연 로드하므로, 옵션을 화면 모듈에서 가져오면 그 화면 전체가 첫 화면 번들에 들어갔습니다(Go 앱 첫 화면 JS 224.8 → 192.1 KiB gzip).
+
+### Patch Changes
+
+- @proginone/exercise-ui@0.8.0
+  - @proginone/shared@0.8.0
+  - @proginone/ui@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes
