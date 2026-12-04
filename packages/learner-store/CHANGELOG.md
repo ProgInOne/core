@@ -1,5 +1,13 @@
 # @proginone/learner-store
 
+## 0.8.0
+
+### Patch Changes
+
+- @proginone/ai@0.8.0
+  - @proginone/learning-engine@0.8.0
+  - @proginone/shared@0.8.0
+
 ## 0.7.0
 
 ### Patch Changes
