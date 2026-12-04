@@ -251,9 +251,9 @@ describe('설정 > 데이터: 학습 데이터 초기화', () => {
       body: { confirm: '초기화' },
     });
     expect(await screen.findByText('학습 데이터를 초기화했어요')).toBeInTheDocument();
-    // The app's dashboard then sends the fresh learner to onboarding.
+    // To the dashboard, which sends the fresh learner on to onboarding.
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/');
+      expect(router.state.location.pathname).toBe('/onboarding');
     });
   });
 

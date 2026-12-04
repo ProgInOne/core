@@ -2,8 +2,9 @@ import { createContext, useContext, type ReactNode } from 'react';
 
 /**
  * What the shared screens need to know about the app's language (third extraction 3b; the
- * server's `LanguageKit` is its pair). 3b-1 holds the parts the first screens use; the practice
- * and lesson screens (3b-2, 3b-3) add the rest of docs/design/third-extraction.md.
+ * server's `LanguageKit` is its pair). Each stage adds what its screens use (3b-1 the first
+ * screens, 3b-2 the course list); the practice and lesson screens (3b-3) add the rest of
+ * docs/design/third-extraction.md.
  */
 export interface WebLanguageKit {
   exercises: {
@@ -20,6 +21,8 @@ export interface WebLanguageKit {
     keyOf: (courseLang: string | null, code: string) => string | null;
     /** Highlighting key of a Markdown code fence (`javascript` → `js`); `null`: not code of this language. */
     fenceKey: (lang: string) => string | null;
+    /** Names of the course languages in the course list (`go` → "Go"); the API leaves them open. */
+    courseLabels: Readonly<Record<string, string>>;
   };
   /** Wording that depends on the language; missing entries use `DEFAULT_TEXTS`. */
   texts?: Partial<WebKitTexts>;
@@ -31,6 +34,8 @@ export interface WebKitTexts {
   /** 설정 > 화면 > 실습 작업대. */
   workbenchLight: string;
   workbenchDark: string;
+  /** 개념 상세: the link to the concept's reference page ("MDN 문서"). */
+  referenceDocs: string;
 }
 
 export const DEFAULT_TEXTS: WebKitTexts = {
@@ -38,6 +43,7 @@ export const DEFAULT_TEXTS: WebKitTexts = {
     '입력하는 동안 이름과 키워드를 제안해요. 처음 배울 때는 직접 끝까지 써 보는 편이 문법을 익히는 데 도움이 돼서 기본으로 꺼 두었어요.',
   workbenchLight: '밝은 바탕의 코드 에디터 (기본)',
   workbenchDark: '코드 문제의 에디터와 실행 결과만 어둡게',
+  referenceDocs: '참고 문서',
 };
 
 /** A keyboard shortcut line of the help dialog (`mod` is ⌘ on Apple platforms, Ctrl elsewhere). */
