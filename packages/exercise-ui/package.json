@@ -42,7 +42,7 @@
     "@lezer/highlight": "^1.2.5",
     "@proginone/exercise-core": "workspace:^",
     "@proginone/ui": "workspace:^",
-    "lucide-react": "^1.73.0",
+    "lucide-react": "^1.82.0",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
