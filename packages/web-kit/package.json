@@ -532,6 +532,11 @@
       "types": "./dist/screens/review/session.d.ts",
       "default": "./dist/screens/review/session.js"
     },
+    "./practice/tutor-code": {
+      "source": "./src/practice/tutor-code.ts",
+      "types": "./dist/practice/tutor-code.d.ts",
+      "default": "./dist/practice/tutor-code.js"
+    },
     "./styles/shell.css": "./src/styles/shell.css",
     "./styles/dashboard.css": "./src/styles/dashboard.css",
     "./styles/learning.css": "./src/styles/learning.css",

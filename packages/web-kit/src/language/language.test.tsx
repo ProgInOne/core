@@ -43,9 +43,10 @@ describe('WebLanguageKit', () => {
     expect(await screen.findByRole('img', { name: 'ProgInOne Test 대시보드' })).toBeInTheDocument();
   });
 
-  it("tells that the learner's code goes to the tutor only when code runs in the browser", async () => {
+  it("tells that the learner's code goes to the tutor, and the last run only when code runs in the browser", async () => {
     renderApp('/settings/ai', () => notFound);
     await screen.findByRole('heading', { name: 'AI에 보내는 정보' });
+    expect(screen.getByText(/코드 문제의 내 코드/)).toBeInTheDocument();
     expect(screen.queryByText(/내 코드와 마지막 실행 결과/)).not.toBeInTheDocument();
   });
 

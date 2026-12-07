@@ -9,6 +9,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../test/render-app.tsx';
 import {
+  item,
   TF,
   tfView,
   HINTS,
@@ -306,5 +307,71 @@ describe('AI hint', () => {
     expect(screen.getByText('Codex CLI를 설치해야 AI 튜터를 쓸 수 있어요')).toBeVisible();
     await user.click(button);
     expect(calls.some((c) => c.path.endsWith('/ai-hint'))).toBe(false);
+  });
+});
+
+describe('a code exercise', () => {
+  const CODE = `${LESSON_ID}.code-greet`;
+  const codeView = {
+    ...mcqView,
+    id: CODE,
+    type: 'demo_code',
+    prompt: '인사를 출력하세요.',
+    publicSpec: { starter: 'print(1)' },
+  };
+  const codeSet = practiceSet({ items: [item(0, CODE, 'demo_code')] });
+  const open = () => {
+    const api = tutorApi({ set: codeSet });
+    return {
+      api,
+      ...renderApp(`/learn/${LESSON_ID}?mode=practice&set=${SET_ID}&i=1`, (method, path, body) => {
+        if (path.startsWith(`/exercises/${encodeURIComponent(CODE)}?`)) return { body: codeView };
+        if (path === `/code-drafts/exercises/${encodeURIComponent(CODE)}`) {
+          return { body: { draft: null } };
+        }
+        if (path.endsWith('/ai-hint')) {
+          return {
+            body: {
+              level: 1,
+              hintMarkdown: '힌트',
+              focusLine: null,
+              checkQuestion: null,
+              source: 'ai',
+              fallbackCode: null,
+            },
+          };
+        }
+        return api.handler(method, path, body);
+      }),
+    };
+  };
+
+  it('sends the code with a question, also when the code runs on the server', async () => {
+    const user = userEvent.setup();
+    const { api, calls } = open();
+    expect(await screen.findByRole('textbox', { name: '코드' })).toHaveValue('print(1)');
+    const drawer = await openDrawer(user);
+    const chips = within(drawer).getByRole('list', { name: '튜터에게 함께 보내는 정보' });
+    expect(within(chips).getByText('내 코드')).toBeVisible();
+    // No run on the server side of the browser: nothing to attach.
+    expect(within(chips).queryByText('실행 결과')).not.toBeInTheDocument();
+    await user.type(within(drawer).getByRole('textbox', { name: '튜터에게 질문' }), '왜?{Enter}');
+    await waitFor(() => {
+      expect(api.replies).toHaveLength(1);
+    });
+    const post = calls.find((c) => c.method === 'POST' && c.path.endsWith('/messages'));
+    expect(post?.body).toMatchObject({ currentCode: { 'main.demo': 'print(1)' } });
+  });
+
+  it('sends the code, not the raw answer, with an AI hint', async () => {
+    const user = userEvent.setup();
+    const { calls } = open();
+    await user.click(await screen.findByRole('button', { name: /힌트 1\/3 보기/ }));
+    await user.click(await screen.findByRole('button', { name: 'AI에게 이 단계 다시 설명받기' }));
+    await screen.findByRole('region', { name: 'AI 힌트 1단계' });
+    expect(calls.find((c) => c.path.endsWith('/ai-hint'))?.body).toEqual({
+      practiceSetItemId: codeSet.items[0]?.id,
+      currentCode: { 'main.demo': 'print(1)' },
+    });
   });
 });
