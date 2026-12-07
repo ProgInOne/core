@@ -198,8 +198,7 @@ describe('오답 노트', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(`/review/session/${SET_ID}`);
     });
-    // The set screen is still the app's (3b-3); the test tree has a placeholder there.
-    expect(await screen.findByRole('heading', { level: 1, name: '복습 세트' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: '다시 풀기' })).toBeVisible();
   });
 
   it('offers similar exercises for assessment-only notes', async () => {

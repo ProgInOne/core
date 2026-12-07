@@ -121,8 +121,9 @@ describe('curriculum screens', () => {
     expect(screen.getByText(/1개 모듈 · 2개 단원 · 약 1시간 30분 · 문제 24개/)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('link', { name: '학습 시작' }));
-    // The lesson screen is still the app's (3b-3); the test tree has a placeholder there.
-    expect(await screen.findByRole('heading', { level: 1, name: '레슨' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: '첫 프로그램' }),
+    ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(`/learn/${lesson.id}`);
   });
 
