@@ -27,6 +27,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./choice-model": {
+      "source": "./src/renderers/choice-model.ts",
+      "types": "./dist/renderers/choice-model.d.ts",
+      "default": "./dist/renderers/choice-model.js"
+    },
     "./exercise-ui.css": "./src/styles/exercise-ui.css"
   },
   "scripts": {

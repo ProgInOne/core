@@ -34,7 +34,7 @@ React 19와 [`@proginone/ui`](/packages/ui/README.md)의 디자인 토큰을 씁
 | 경로 | 내용 |
 |---|---|
 | `widgets/` | `ConfidencePicker`, `HintLadder`, `FeedbackBanner`·`MisconceptionNote`, `CodeBlock`, `Kbd`, 단축키(`useExerciseShortcuts` 등) |
-| `renderers/` | `McqSingle`, `McqMulti`, `TrueFalse`, 선택형 답안 모델과 `ChoiceRenderer`(`choice.tsx`) |
+| `renderers/` | `McqSingle`, `McqMulti`, `TrueFalse`, `ChoiceRenderer`(`choice.tsx`), 선택형 답안 모델(`choice-model.ts`). 답안 모델은 React와 렌더러 없이 `@proginone/exercise-ui/choice-model`로도 가져올 수 있어서, 언어의 문제 유형 모델을 첫 화면에 두고 렌더러는 지연 로드할 수 있음 |
 | `editor/` | `CodeEditor`, `EditorPane`, 에디터 테마, `EditorLanguageSupport`·`FormatError`(`language.ts`) |
 | `text/` | `InlineText`(인라인 코드와 강조만 있는 짧은 문구) |
 | `styles/exercise-ui.css` | 위 컴포넌트의 스타일(클래스 접두사 `pi-ex-`). 앱이 `@layer components`로 가져오고, 언어 저장소의 문제 스타일을 그 뒤에 둠 |
