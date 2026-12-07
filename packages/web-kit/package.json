@@ -1,7 +1,7 @@
 {
   "name": "@proginone/web-kit",
-  "version": "0.8.0",
-  "description": "언어 앱 웹의 공통 부분: 기반층(API 조회·변경, 코드 초안, lib, 셸, 공통 CSS)과 화면(3b-1: 언어 묶음, 연습 공통 조각, 목표·설정·단축키·AI 설정·데이터·머리글; 3b-2: 대시보드·개념·복습·단원 평가·튜터·온보딩·과정 화면)",
+  "version": "0.9.0",
+  "description": "언어 앱 웹의 공통 부분: 기반층(API 조회·변경, 코드 초안, lib, 셸, 공통 CSS)과 화면(3b-1: 언어 묶음, 연습 공통 조각, 목표·설정·단축키·AI 설정·데이터·머리글; 3b-2: 대시보드·개념·복습·단원 평가·튜터·온보딩·과정 화면; 3b-3: 연습 세트·문제, 레슨 읽기, 학습 화면)",
   "type": "module",
   "repository": {
     "type": "git",
@@ -437,12 +437,108 @@
       "types": "./dist/tutor/useTutorConversation.d.ts",
       "default": "./dist/tutor/useTutorConversation.js"
     },
+    "./practice/PracticeItem": {
+      "source": "./src/practice/PracticeItem.tsx",
+      "types": "./dist/practice/PracticeItem.d.ts",
+      "default": "./dist/practice/PracticeItem.js"
+    },
+    "./practice/PracticeSession": {
+      "source": "./src/practice/PracticeSession.tsx",
+      "types": "./dist/practice/PracticeSession.d.ts",
+      "default": "./dist/practice/PracticeSession.js"
+    },
+    "./practice/LessonPractice": {
+      "source": "./src/practice/LessonPractice.tsx",
+      "types": "./dist/practice/LessonPractice.d.ts",
+      "default": "./dist/practice/LessonPractice.js"
+    },
+    "./practice/Relearning": {
+      "source": "./src/practice/Relearning.tsx",
+      "types": "./dist/practice/Relearning.d.ts",
+      "default": "./dist/practice/Relearning.js"
+    },
+    "./practice/SetProgress": {
+      "source": "./src/practice/SetProgress.tsx",
+      "types": "./dist/practice/SetProgress.d.ts",
+      "default": "./dist/practice/SetProgress.js"
+    },
+    "./practice/SetReview": {
+      "source": "./src/practice/SetReview.tsx",
+      "types": "./dist/practice/SetReview.d.ts",
+      "default": "./dist/practice/SetReview.js"
+    },
+    "./practice/SetSummary": {
+      "source": "./src/practice/SetSummary.tsx",
+      "types": "./dist/practice/SetSummary.d.ts",
+      "default": "./dist/practice/SetSummary.js"
+    },
+    "./lesson/LessonBody": {
+      "source": "./src/lesson/LessonBody.tsx",
+      "types": "./dist/lesson/LessonBody.d.ts",
+      "default": "./dist/lesson/LessonBody.js"
+    },
+    "./lesson/InlineExerciseSlot": {
+      "source": "./src/lesson/InlineExerciseSlot.tsx",
+      "types": "./dist/lesson/InlineExerciseSlot.d.ts",
+      "default": "./dist/lesson/InlineExerciseSlot.js"
+    },
+    "./lesson/LessonDiagram": {
+      "source": "./src/lesson/LessonDiagram.tsx",
+      "types": "./dist/lesson/LessonDiagram.d.ts",
+      "default": "./dist/lesson/LessonDiagram.js"
+    },
+    "./lesson/diagram": {
+      "source": "./src/lesson/diagram.ts",
+      "types": "./dist/lesson/diagram.d.ts",
+      "default": "./dist/lesson/diagram.js"
+    },
+    "./lesson/PrerequisiteWarning": {
+      "source": "./src/lesson/PrerequisiteWarning.tsx",
+      "types": "./dist/lesson/PrerequisiteWarning.d.ts",
+      "default": "./dist/lesson/PrerequisiteWarning.js"
+    },
+    "./lesson/sections": {
+      "source": "./src/lesson/sections.ts",
+      "types": "./dist/lesson/sections.d.ts",
+      "default": "./dist/lesson/sections.js"
+    },
+    "./lesson/steps": {
+      "source": "./src/lesson/steps.ts",
+      "types": "./dist/lesson/steps.d.ts",
+      "default": "./dist/lesson/steps.js"
+    },
+    "./lesson/useActiveSection": {
+      "source": "./src/lesson/useActiveSection.ts",
+      "types": "./dist/lesson/useActiveSection.d.ts",
+      "default": "./dist/lesson/useActiveSection.js"
+    },
+    "./lesson/useLessonSteps": {
+      "source": "./src/lesson/useLessonSteps.ts",
+      "types": "./dist/lesson/useLessonSteps.d.ts",
+      "default": "./dist/lesson/useLessonSteps.js"
+    },
+    "./lesson/useReadingProgress": {
+      "source": "./src/lesson/useReadingProgress.ts",
+      "types": "./dist/lesson/useReadingProgress.d.ts",
+      "default": "./dist/lesson/useReadingProgress.js"
+    },
+    "./screens/learn": {
+      "source": "./src/screens/learn.tsx",
+      "types": "./dist/screens/learn.d.ts",
+      "default": "./dist/screens/learn.js"
+    },
+    "./screens/review/session": {
+      "source": "./src/screens/review/session.tsx",
+      "types": "./dist/screens/review/session.d.ts",
+      "default": "./dist/screens/review/session.js"
+    },
     "./styles/shell.css": "./src/styles/shell.css",
     "./styles/dashboard.css": "./src/styles/dashboard.css",
     "./styles/learning.css": "./src/styles/learning.css",
     "./styles/review.css": "./src/styles/review.css",
     "./styles/tutor.css": "./src/styles/tutor.css",
-    "./styles/lesson.css": "./src/styles/lesson.css"
+    "./styles/lesson.css": "./src/styles/lesson.css",
+    "./styles/practice.css": "./src/styles/practice.css"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -452,7 +548,9 @@
     "@proginone/exercise-ui": "workspace:^",
     "@proginone/shared": "workspace:^",
     "@proginone/ui": "workspace:^",
+    "dompurify": "^3.5.1",
     "lucide-react": "^1.73.0",
+    "mermaid": "^12.3.0",
     "zod": "^4.6.7"
   },
   "peerDependencies": {

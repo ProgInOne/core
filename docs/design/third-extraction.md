@@ -307,6 +307,18 @@ interface AppExtensions {
 - 과정 목록의 언어 이름은 `codeLanguage.courseLabels`, 개념 상세의 참고 문서 링크 문구는 `texts.referenceDocs`, 대시보드의 서버 연결 안내는 `displayName`에서 옵니다. 두 앱 모두 화면에서 달라지는 것은 없습니다.
 - `review/session/$setId`는 연습 세트 화면을 쓰므로 3b-3까지 앱에 둡니다.
 
+2026-12-07 3b-3을 구현하며 아래를 정했습니다(사용자 승인: core PR 하나, minor 하나).
+
+- 학습 화면은 `LessonScreen({ lessonId, search })`, 복습 세트는 `ReviewSessionScreen({ setId, search })`이고, 검색값 검사는 `validateLearnSearch`·`validateSessionSearch`(`screens/route-options`)입니다. 화면 안의 이동(세트 열기, 문제 번호)은 3b-2의 화면들처럼 화면이 직접 합니다.
+- `useItemRuntime`은 매 렌더에 문제·현재 답·채점 여부·제출 중 여부와 오류 표시 함수(`onError`, `clearError`)를 받습니다. 실행 방식은 앱이 도는 동안 바뀌지 않으므로 훅을 늘 부르거나 늘 부르지 않습니다. 렌더러 밑 실행 문구(`note`)와 "채점 없이 실행" 단축키(`onRunShortcut`)도 런타임이 줍니다.
+- 튜터에 코드를 보내는 것은 계획대로 `client`일 때만입니다. Go 코드 문제가 튜터 대화에 코드를 보내지 못하는 문제는 3b-3 뒤에 따로 고칩니다(사용자 승인).
+- 연습 오류 문구도 실행 방식에서 갈립니다: `client`는 "실행 환경을 준비하지 못했어요", `server`는 "요청을 처리하지 못했어요".
+- 레슨 다이어그램(`LessonDiagram`, Mermaid → DOMPurify)은 두 앱이 같아 공통입니다. 그래서 web-kit 의존에 `mermaid`와 `dompurify`가 들어왔고, Mermaid는 처음 쓸 때 불러옵니다.
+- 레슨 단계 "직접 해 보기"/"예제 따라가기"와 해설 절 "실행 결과 해설"/"단계별 해설"은 `texts.stepTry`·`sectionWalkthrough`입니다(기본값은 Go 문구).
+- 실습 모드 대체는 `practiceModeOverride(lesson, setId)`입니다. 머리글과 튜터는 web-kit이 그대로 그리고, 앱은 본문만 줍니다.
+- 앱의 `practice.css` 중 두 앱이 같은 부분(연습 세트·요약·돌아보기·재학습·단원 평가·본문 확인 문제)은 `styles/practice.css`로 옮깁니다. JavaScript의 작업대 나누기·직접 써 보기·프로젝트 CSS는 앱에 남습니다.
+- 패키지 테스트에는 가상의 코드 유형(`demo_code`)과 브라우저 실행 시험 언어를 두어, 초안·확신도 규칙·`client` 실행을 언어 없이 테스트합니다.
+
 #### 라우트는 앱에 남김
 
 두 앱은 TanStack Router의 파일 라우트를 씁니다. Vite 플러그인이 앱의 `src/routes`만 읽어 `routeTree.gen.ts`를 만들므로, 라우트 파일은 패키지로 옮길 수 없습니다.
@@ -342,6 +354,8 @@ interface WebLanguageKit {
     /** 초안 파일 ↔ 답안. */
     draftFiles(answer: unknown): CodeDraftFile[] | null;
     answerFromDraft(files: readonly CodeDraftFile[]): unknown;
+    /** 앱이 옛 형식으로 저장한 초안(가장 오래된 후보). */
+    loadLegacyDraft?(key: { setId: string; itemId: string }): DraftSnapshot | null;
   };
   /** 코드 문제의 실행 방식. 서버 `RunSource`와 같은 값이어야 합니다. */
   run:
@@ -371,8 +385,14 @@ interface ItemRuntime {
   reset(): void;
   /** 렌더러 아래의 실행 상태 문구. */
   note: string | null;
-  /** 튜터에 보낼 내 코드·마지막 실행 결과. */
-  tutor: { code(): unknown; run(): unknown; hasRun: boolean };
+  /** "채점 없이 실행" 단축키. 실행할 수 없는 문제는 없음. */
+  onRunShortcut?: () => void;
+  /** 튜터에 보낼 내 코드·마지막 실행 결과(채점한 뒤면 실패한 공개 체크 포함). */
+  tutor: {
+    code(): TutorCodeFiles | null;
+    run(checks: readonly RuntimeCheck[] | null): TutorRunSummary | null;
+    hasRun: boolean;
+  };
 }
 ```
 

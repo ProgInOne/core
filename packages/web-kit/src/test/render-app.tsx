@@ -23,6 +23,8 @@ import {
   type WebKitExtensions,
   type WebLanguageKit,
 } from '../language/language.tsx';
+import { LessonScreen } from '../screens/learn.tsx';
+import { ReviewSessionScreen } from '../screens/review/session.tsx';
 import { ConceptScreen } from '../screens/concept.tsx';
 import { CourseScreen } from '../screens/courses/course.tsx';
 import { CourseListScreen } from '../screens/courses/list.tsx';
@@ -33,8 +35,10 @@ import { MistakesScreen } from '../screens/review/mistakes.tsx';
 import { ReviewProgressScreen } from '../screens/review/progress.tsx';
 import {
   dashboardBeforeLoad,
+  validateLearnSearch,
   validateMistakeSearch,
   validateOnboardingSearch,
+  validateSessionSearch,
 } from '../screens/route-options.ts';
 import { ReviewTodayScreen } from '../screens/review/today.tsx';
 import { ReviewWeakScreen } from '../screens/review/weak.tsx';
@@ -51,19 +55,9 @@ import { ShortcutHelp } from '../shortcuts/ShortcutHelp.tsx';
 import { SELECTABLE_ATTR } from '../tutor/selection.ts';
 import { TutorProvider, useTutorScope, type TutorScope } from '../tutor/TutorContext.tsx';
 import { TutorButton, TutorLayout } from '../tutor/TutorLayout.tsx';
+import { TEST_LANGUAGE } from './test-language.tsx';
 
-/** A language of the choice types only, with a code language `demo` (fences `demo`). */
-export const TEST_LANGUAGE: WebLanguageKit = {
-  exercises: {
-    typeLabels: { mcq_single: '객관식', mcq_multi: '복수 선택', true_false: '참/거짓' },
-  },
-  run: { kind: 'server' },
-  codeLanguage: {
-    keyOf: (courseLang) => (courseLang === 'demo' ? 'demo' : null),
-    fenceKey: (lang) => (lang === 'demo' ? 'demo' : null),
-    courseLabels: { demo: 'Demo' },
-  },
-};
+export { TEST_CLIENT_LANGUAGE, TEST_LANGUAGE } from './test-language.tsx';
 
 type Handler = (
   method: string,
@@ -80,8 +74,8 @@ function useParam(name: string): string {
 }
 
 /**
- * `/tutor?scope=exercise|lesson`: the tutor as the learning screens use it (3b-3 moves them), with
- * a header, the drawer layout and selectable lesson text in section `intro`.
+ * `/tutor?scope=exercise|lesson`: the tutor drawer on its own (the learning screens use it the
+ * same way), with a header, the drawer layout and selectable lesson text in section `intro`.
  */
 export const TUTOR_LESSON_SCOPE: TutorScope = {
   scopeType: 'lesson',
@@ -157,7 +151,7 @@ function Root() {
 
 /**
  * The shared screens under a root like the apps' `__root.tsx`, with thin routes like the apps'
- * route files, plus placeholders for the screens still in the apps (3b-3).
+ * route files, plus a placeholder for an app's own settings section.
  */
 function testRouteTree() {
   const root = createRootRouteWithContext<{ queryClient: QueryClient }>()({ component: Root });
@@ -202,8 +196,32 @@ function testRouteTree() {
     page('/review/mistakes/$exerciseId', () => (
       <MistakeScreen exerciseId={useParam('exerciseId')} />
     )),
-    page('/review/session/$setId', placeholder('복습 세트')),
-    page('/learn/$lessonId', placeholder('레슨')),
+    createRoute({
+      getParentRoute: () => root,
+      path: '/review/session/$setId',
+      validateSearch: validateSessionSearch,
+      component: function ReviewSession() {
+        return (
+          <ReviewSessionScreen
+            setId={useParam('setId')}
+            search={validateSessionSearch(useLooseSearch())}
+          />
+        );
+      },
+    }),
+    createRoute({
+      getParentRoute: () => root,
+      path: '/learn/$lessonId',
+      validateSearch: validateLearnSearch,
+      component: function Learn() {
+        return (
+          <LessonScreen
+            lessonId={useParam('lessonId')}
+            search={validateLearnSearch(useLooseSearch())}
+          />
+        );
+      },
+    }),
     createRoute({
       getParentRoute: () => root,
       path: '/tutor',
