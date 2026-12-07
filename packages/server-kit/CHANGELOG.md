@@ -1,5 +1,16 @@
 # @proginone/server-kit
 
+## 0.9.0
+
+### Patch Changes
+
+- @proginone/ai@0.9.0
+  - @proginone/content-schema@0.9.0
+  - @proginone/exercise-core@0.9.0
+  - @proginone/learner-store@0.9.0
+  - @proginone/learning-engine@0.9.0
+  - @proginone/shared@0.9.0
+
 ## 0.8.0
 
 ### Patch Changes
