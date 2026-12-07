@@ -13,7 +13,7 @@ import {
   choiceNotReadyReason,
   isChoiceAnswerReady,
   parseChoicePublicSpec,
-} from './choice.tsx';
+} from './choice-model.ts';
 import { McqSingle } from './McqSingle.tsx';
 
 const { redactSpec } = createExerciseRegistry({ types: COMMON_EXERCISE_TYPES });

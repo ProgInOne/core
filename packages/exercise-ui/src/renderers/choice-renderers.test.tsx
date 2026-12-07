@@ -9,13 +9,13 @@ import { screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { axeViolations, renderUi } from '../test/helpers.tsx';
+import { ChoiceRenderer } from './choice.tsx';
 import {
-  ChoiceRenderer,
   choiceInitialAnswer as initialAnswer,
   choiceNotReadyReason as notReadyReason,
   isChoiceAnswerReady as isAnswerReady,
   parseChoicePublicSpec as parsePublicSpec,
-} from './choice.tsx';
+} from './choice-model.ts';
 import { McqMulti } from './McqMulti.tsx';
 import { TrueFalse, type TrueFalseDraft } from './TrueFalse.tsx';
 
