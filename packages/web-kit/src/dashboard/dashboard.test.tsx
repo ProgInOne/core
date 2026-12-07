@@ -443,8 +443,7 @@ describe('대시보드', () => {
       path: '/practice-sets',
       body: { kind: 'weakness', conceptIds: ['js.basics.const'] },
     });
-    // The set screen is still the app's (3b-3); the test tree has a placeholder there.
-    expect(await screen.findByRole('heading', { level: 1, name: '복습 세트' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: '약점 집중' })).toBeInTheDocument();
   });
 
   it('cannot start a weakness set with nothing selected', async () => {

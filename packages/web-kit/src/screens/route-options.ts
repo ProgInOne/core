@@ -51,3 +51,34 @@ export function validateMistakeSearch(search: Record<string, unknown>): MistakeS
   if (search['sort'] === 'confident') out.sort = 'confident';
   return out;
 }
+
+/** URL state of the learning screen (ui-ux.md 사이트맵): `?mode=practice&set=:id&i=n`. */
+export interface LearnSearch {
+  mode?: 'practice';
+  set?: string;
+  /** 1-based item of the practice set. */
+  i?: number;
+}
+
+/** `validateSearch` of `/learn/$lessonId`. */
+export function validateLearnSearch(search: Record<string, unknown>): LearnSearch {
+  const i = Number(search['i']);
+  return {
+    ...(search['mode'] === 'practice' ? { mode: 'practice' as const } : {}),
+    ...(typeof search['set'] === 'string' && /^[0-9A-Z]{26}$/.test(search['set'])
+      ? { set: search['set'] }
+      : {}),
+    ...(Number.isInteger(i) && i >= 1 && i <= 500 ? { i } : {}),
+  };
+}
+
+/** URL state of a review session: the 1-based item. */
+export interface SessionSearch {
+  i?: number;
+}
+
+/** `validateSearch` of `/review/session/$setId`. */
+export function validateSessionSearch(search: Record<string, unknown>): SessionSearch {
+  const i = Number(search['i']);
+  return Number.isInteger(i) && i >= 1 && i <= 500 ? { i } : {};
+}
