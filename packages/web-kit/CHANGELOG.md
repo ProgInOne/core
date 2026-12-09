@@ -1,5 +1,17 @@
 # @proginone/web-kit
 
+## 0.11.0
+
+### Minor Changes
+
+- 2f6e0ee: AI 상태 표시와 AI 설정의 CSS를 `@proginone/web-kit/styles/ai.css`로 내보냅니다. 앱의 `app/ai.css` 사본 대신 `main.tsx`에서 가져오세요.
+
+### Patch Changes
+
+- @proginone/exercise-ui@0.11.0
+  - @proginone/shared@0.11.0
+  - @proginone/ui@0.11.0
+
 ## 0.10.0
 
 ### Minor Changes

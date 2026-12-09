@@ -14,7 +14,7 @@
 | `lib/*` | 시간 형식(`format`), 패널 열림 상태(`panels`), 클라이언트 오류 보고(`client-errors`), 새 빌드 감지(`stale-build`), 테마 적용(`theme`) |
 | `drafts` | 코드 초안: 브라우저 사본(localStorage), 서버 저장 훅(`useDraftSaver`), 최신 초안 고르기(`pickDraft`) |
 | `shell/*` | `WebKitProvider`·`useAppIdentity`(`identity`), `AppError`, `QueryState`, `RouteAnnouncer`, `Logo`, `ThemeSync`, 레이아웃 클래스(`layout`) |
-| `styles/*.css` | 두 앱이 같은 화면 CSS: `shell`, `dashboard`, `learning`, `review`, `tutor`, `lesson`, `practice` |
+| `styles/*.css` | 두 앱이 같은 화면 CSS: `shell`, `dashboard`, `learning`, `review`, `tutor`, `lesson`, `practice`, `ai`(AI 상태 표시와 AI 설정) |
 | `language` | `WebLanguageProvider`, `WebLanguageKit`, `WebKitExtensions`, `useWebLanguage`, `useTypeLabel` |
 | `routes` | `WEB_KIT_ROUTES`: 화면이 링크하는 경로 전부 |
 | `practice/*` | 연습 세트(`PracticeSession`, `LessonPractice`), 문제(`PracticeItem`), 진행·요약·돌아보기(`SetProgress`, `SetSummary`, `SetReview`), 재학습(`Relearning`), 공통 조각(`model`, `Markdown`, `parts`, `hooks`) |
@@ -55,7 +55,7 @@ export const Route = createFileRoute('/review/mistakes/')({
   },
 });
 ```
-- **CSS**: `styles/*.css`는 지금처럼 층 없이(unlayered) `main.tsx`에서 가져옵니다. 층에 넣으면 Tailwind 유틸리티와의 우선순위가 바뀝니다. `practice.css`는 앱에 있던 그대로 파일 안에서 `@layer components`를 엽니다.
+- **CSS**: `styles/*.css`는 지금처럼 층 없이(unlayered) `main.tsx`에서 가져옵니다. 층에 넣으면 Tailwind 유틸리티와의 우선순위가 바뀝니다. `practice.css`와 `ai.css`는 앱에 있던 그대로 파일 안에서 `@layer components`를 엽니다.
 - **Tailwind 클래스**: `shell/layout`과 `RouteAnnouncer`는 앱의 Tailwind 유틸리티(`type-h1`, `sr-only` 등)를 씁니다. 앱의 `tailwind.css`에 `@source`로 이 패키지의 `dist`를 더해, 빌드가 이 클래스를 빠뜨리지 않게 합니다.
 
 ```css
