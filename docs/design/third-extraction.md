@@ -471,23 +471,27 @@ interface ItemRuntime {
 |---|---|---|---|
 | `courseLanguages` | 과정 `language` 값 | `html`, `css`, `javascript` | `go` |
 | `concept` | 개념 스키마 확장과 참고 문서 주소(`docUrlOf`) | `mdn` 경로 → MDN | `doc` 주소(go.dev, pkg.go.dev) |
-| `mdxComponents` | 공통 컴포넌트(`InlineExercise`, `Diagram`, 절 컴포넌트 등)에 더하는 것과 `RunnableExample` 속성 | `TryIt`, `ValueTrace`, `MdnLink`, `RunnableExample`(js·html·css·web) | `RunnableExample`(go, `expectError`) |
-| `usageTypes` | `usage: check`·`try`에 쓸 수 있는 유형 | check: 선택형+`fill_blank`(텍스트)+`predict_output`, try: `web_task`·`implement_function`·`fix_bug` | check: 선택형, try: 없음 |
+| `mdxComponents` | 공통 컴포넌트(`InlineExercise`, `Diagram`, 절 컴포넌트 등)에 더하는 것, `RunnableExample` 속성, 컴포넌트별 참조 훅(컴파일된 MDX에서 무엇을 모아 검사할지) | `TryIt`(참조 문제), `ValueTrace`, `MdnLink`, `RunnableExample`(js·html·css·web; `src`·`concepts`·중복 id) | `RunnableExample`(go; `code`·`expectError`) |
+| `usageAllows(usage, exercise)` | `usage: check`·`try`에 그 문제를 쓸 수 있는지 판정하는 함수(유형만이 아니라 spec도 봄) | check: 선택형, `fill_blank`(텍스트 모드만), `predict_output` / try: `web_task`·`implement_function`·`fix_bug` | check: 선택형 / try: 없음 |
 | `exercises` | 문제 유형 검증·정답 가리기·유출 지문(지금의 `kit.ts`, 앱의 exercise-kit 레지스트리) | 같음 | 같음 |
-| `expectationFields(spec)` | 예측 기대값 해시에 넣는 spec 필드 | `lang`, `expression` 등 | `stdin` 등 |
-| `rules` | 언어 추가 검사(레슨·문제 단위 훅) | CSS 과정 유형 제한, 직접 써 보기 규칙, 프로젝트 단원 규칙 | 없음 |
+| `expectationInput(spec)` | 예측 기대값 해시에 넣을 객체를 만드는 함수(기본값 포함). 템플릿 변형의 해시도 이것을 씀 | `{ v, lang: spec.lang ?? 'js', code, answerKind, expression, choices }` | `{ v, code, stdin, answerKind, choices }` |
+| `rules` | 언어 추가 검사(레슨·문제 단위 훅). 훅은 문제와 그 과정 언어, 단원과 컴파일된 MDX의 참조를 받음 | CSS 과정 유형 제한(문제·과정 언어), 직접 써 보기 규칙(단원·`TryIt` 참조), 프로젝트 단원 규칙(`web_task`·`milestones`·`focus`) | 없음 |
 | `projectExerciseOf` | 프로젝트 단원의 프로젝트 문제(빌드 때 `usage: project`로 씀) | `web_task` 마일스톤 | 없음 |
-| `templates` | 템플릿을 받는 과정 언어와 변형 만들기 | `javascript` | 없음 |
-| `quantity` | 분량 규칙의 유형 분류, 과정 묶음, 기준 범위 | JavaScript·HTML/CSS 기준 | 없음 |
+| `templates` | 템플릿을 받는 과정 언어와 템플릿 엔진: 템플릿 읽기·변형 만들기·매개변수 공간 크기·표본 seed·엔진 오류(`parseTemplate`, `instantiateTemplate`, `paramSpaceSize`, `sampleSeeds`, `ExerciseKitError`)와 템플릿 유형 | `javascript`, JavaScript `@proginone/exercise-kit`의 엔진과 템플릿 유형 9개 | 없음 |
+| `quantity` | 분량 규칙의 유형 분류, 과정 묶음, 묶음별 기준 범위와 위반 등급, 묶음별 예외, 평가 문항 범위, 보고서의 묶음 이름 | JavaScript·HTML/CSS 기준, markup의 `depth: core` 예외, JavaScript 평가 범위 | 없음 |
 
 - 언어 묶음이 주지 않은 기능은 지금 Go처럼 그 콘텐츠를 오류로 막습니다. 예를 들어 `templates`가 없으면 `templates/` 폴더가 오류이고, `usageTypes.try`가 비어 있으면 `usage: try` 문제가 오류입니다. 그래서 두 앱 모두 전환으로 검사 결과가 바뀌지 않습니다.
 - "개념을 소개하는 단원에는 직접 써 보기가 하나 이상" 같은 직접 써 보기·프로젝트 규칙은 JavaScript 언어 묶음의 `rules`입니다. 공통으로 두면 Go 콘텐츠가 전환과 함께 오류를 냅니다.
 - Go의 분량 기준과 Go 템플릿은 Go 저장소에서 따로 정하고, 정해지면 Go 언어 묶음에 `quantity`·`templates`를 더합니다.
+- 프로젝트 단원의 공통 규칙(모듈마다 프로젝트 단원 하나)은 공통 검사에 둡니다. 프로젝트 문제가 무엇인지(`projectExerciseOf`)와 그 문제의 규칙은 언어 묶음이 정합니다.
+- 템플릿 엔진과 템플릿 유형은 언어 저장소의 exercise-kit에 남습니다. content-kit은 템플릿의 개념·오개념 참조 검사, 빌드 때 표본 seed의 변형 풀 만들기, 변형 기대값 대조, `content.db`에 쓰기만 하고, 엔진은 `templates`로 받습니다.
+- 2026-12-09 JavaScript 작업 세션이 JavaScript `content-cli`와 대조해 위 표의 훅 모양(판정 함수, 해시 객체 함수, 참조 훅, 템플릿 엔진 주입, 분량 세부)을 보탰습니다.
 
 #### 앱에 남기는 것
 
 - CLI 진입점: 명령 해석, 실행 검증 준비(브라우저 설치 안내, Go 툴체인 찾기), 종료 코드.
 - 실행 검증: JavaScript의 헤드리스 Chromium 러너와 검증 사례(`verify/*`), Go의 Go 실행(`run-check`). 둘 다 공통 기대값 저장소에 결과를 씁니다.
+- 앱의 실행 검증이 쓰도록 content-kit은 컴파일된 레슨(`LessonNode`), 문제 원본 형식(`ExerciseSource`), 템플릿 변형을 문제로 바꾸기(`variantAsExercise`)와 그 입력 해시(`variantInputHash`), 기대값 저장소(읽기·쓰기·해시)를 내보냅니다.
 - 언어 묶음(`schema.ts`, `kit.ts`를 합친 것)과 그 테스트, 실제 콘텐츠를 쓰는 테스트(Go `code-grading.test.ts` 등).
 
 #### 테스트
