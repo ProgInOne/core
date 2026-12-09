@@ -543,7 +543,8 @@
     "./styles/review.css": "./src/styles/review.css",
     "./styles/tutor.css": "./src/styles/tutor.css",
     "./styles/lesson.css": "./src/styles/lesson.css",
-    "./styles/practice.css": "./src/styles/practice.css"
+    "./styles/practice.css": "./src/styles/practice.css",
+    "./styles/ai.css": "./src/styles/ai.css"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

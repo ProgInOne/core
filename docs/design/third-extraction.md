@@ -5,7 +5,7 @@ JavaScript 앱과 Go 앱의 서버(`apps/server`)와 웹(`apps/web`)에서 실�
 
 - 상태: 검토 중(사용자 방향 승인 2026-11-29, 결정 번호는 JavaScript 저장소의 결정 기록에서 매김)
 - 작성: Go 저장소 작업 세션(AI 초안)
-- 최종 수정: 2026-11-30(3단계 웹 세부 설계)
+- 최종 수정: 2026-12-09(AI 화면 CSS를 web-kit으로)
 - 관련 문서: [D-090, D-096, D-097][decisions], Go 저장소 [G-001][go-decisions]
 
 [decisions]: https://github.com/ProgInOne/javascript/blob/develop/docs/decisions.md
@@ -318,6 +318,8 @@ interface AppExtensions {
 - 실습 모드 대체는 `practiceModeOverride(lesson, setId)`입니다. 머리글과 튜터는 web-kit이 그대로 그리고, 앱은 본문만 줍니다.
 - 앱의 `practice.css` 중 두 앱이 같은 부분(연습 세트·요약·돌아보기·재학습·단원 평가·본문 확인 문제)은 `styles/practice.css`로 옮깁니다. JavaScript의 작업대 나누기·직접 써 보기·프로젝트 CSS는 앱에 남습니다.
 - 패키지 테스트에는 가상의 코드 유형(`demo_code`)과 브라우저 실행 시험 언어를 두어, 초안·확신도 규칙·`client` 실행을 언어 없이 테스트합니다.
+
+2026-12-09 웹 분리 뒤 두 앱을 다시 비교하다가, 3b-1에서 AI 상태 표시·AI 설정과 함께 옮겼어야 할 `app/ai.css`가 두 앱에 복사본으로 남은 것을 찾았습니다. web-kit `styles/ai.css`로 옮겼습니다. 두 앱 모두 쓰지 않던 `.ai-usage__notes`(JavaScript 사본에만 있음)는 옮기지 않았습니다.
 
 #### 라우트는 앱에 남김
 
