@@ -1,6 +1,6 @@
 {
   "name": "@proginone/learner-store",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "학습 기록 데이터베이스(user.db)의 Drizzle 스키마, 마이그레이션, 저장소 함수",
   "type": "module",
   "repository": {
