@@ -1,6 +1,6 @@
 {
   "name": "@proginone/web-kit",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "언어 앱 웹의 공통 부분: 기반층(API 조회·변경, 코드 초안, lib, 셸, 공통 CSS)과 화면(3b-1: 언어 묶음, 연습 공통 조각, 목표·설정·단축키·AI 설정·데이터·머리글; 3b-2: 대시보드·개념·복습·단원 평가·튜터·온보딩·과정 화면; 3b-3: 연습 세트·문제, 레슨 읽기, 학습 화면)",
   "type": "module",
   "repository": {
@@ -531,6 +531,11 @@
       "source": "./src/screens/review/session.tsx",
       "types": "./dist/screens/review/session.d.ts",
       "default": "./dist/screens/review/session.js"
+    },
+    "./practice/tutor-code": {
+      "source": "./src/practice/tutor-code.ts",
+      "types": "./dist/practice/tutor-code.d.ts",
+      "default": "./dist/practice/tutor-code.js"
     },
     "./styles/shell.css": "./src/styles/shell.css",
     "./styles/dashboard.css": "./src/styles/dashboard.css",

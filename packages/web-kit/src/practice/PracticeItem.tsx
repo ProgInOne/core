@@ -38,6 +38,7 @@ import {
   useServerExerciseDraft,
 } from '../drafts/drafts.ts';
 import { useActiveTime } from './hooks.ts';
+import { tutorCodeFiles } from './tutor-code.ts';
 import { Markdown } from './Markdown.tsx';
 import {
   useTypeLabel,
@@ -192,9 +193,9 @@ function ItemWorkspace({
   const promptId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const isCode = exercises.codeTypes.has(exercise.typeId);
-  // `client` runs: the tutor sees the code and the last run, and a failed run is the reason a
-  // submission was not recorded.
-  const tutorSeesCode = isCode && kit.run.kind === 'client';
+  // The tutor sees the code of a code exercise; with `client` runs also the last run, and a
+  // failed run is the reason a submission was not recorded.
+  const tutorSeesCode = isCode;
   const notRecordedReason = kit.run.kind === 'client' ? '실행 환경 문제로 ' : '';
   const draftTarget = { kind: 'exercise', exerciseId: view.id } as const;
   // The newest draft written in this item: browser, server, or one in the app's older format. A
@@ -249,7 +250,12 @@ function ItemWorkspace({
   useEffect(() => {
     work.current = { answer, runtime, result };
   });
-  const tutorCode = () => (tutorSeesCode ? work.current.runtime.tutor.code() : null);
+  const tutorCode = () => {
+    if (!tutorSeesCode) return null;
+    return kit.run.kind === 'client'
+      ? work.current.runtime.tutor.code()
+      : tutorCodeFiles(exercises.draftFiles(work.current.answer));
+  };
   const tutorRun = () =>
     work.current.runtime.tutor.run(
       (work.current.result ? feedbackResultOf(work.current.result).checkResults : null) ?? null,

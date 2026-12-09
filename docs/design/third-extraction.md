@@ -311,7 +311,7 @@ interface AppExtensions {
 
 - 학습 화면은 `LessonScreen({ lessonId, search })`, 복습 세트는 `ReviewSessionScreen({ setId, search })`이고, 검색값 검사는 `validateLearnSearch`·`validateSessionSearch`(`screens/route-options`)입니다. 화면 안의 이동(세트 열기, 문제 번호)은 3b-2의 화면들처럼 화면이 직접 합니다.
 - `useItemRuntime`은 매 렌더에 문제·현재 답·채점 여부·제출 중 여부와 오류 표시 함수(`onError`, `clearError`)를 받습니다. 실행 방식은 앱이 도는 동안 바뀌지 않으므로 훅을 늘 부르거나 늘 부르지 않습니다. 렌더러 밑 실행 문구(`note`)와 "채점 없이 실행" 단축키(`onRunShortcut`)도 런타임이 줍니다.
-- 튜터에 코드를 보내는 것은 계획대로 `client`일 때만입니다. Go 코드 문제가 튜터 대화에 코드를 보내지 못하는 문제는 3b-3 뒤에 따로 고칩니다(사용자 승인).
+- 튜터에 코드를 보내는 것은 계획대로 `client`일 때만이었습니다. Go 코드 문제가 튜터 대화에 코드를 보내지 못하는 문제는 3b-3 뒤에 따로 고쳤습니다(2026-12-07, 사용자 승인): 코드 유형이면 실행 방식과 상관없이 `currentCode`를 보냅니다. `server`는 `exercises.draftFiles(answer)`에서 만들고, 마지막 실행(`lastRunResult`)은 지금처럼 `client`만 보냅니다. AI 설정의 "AI에 보내는 정보"도 `server`에서는 "코드 문제의 내 코드"를 적습니다.
 - 연습 오류 문구도 실행 방식에서 갈립니다: `client`는 "실행 환경을 준비하지 못했어요", `server`는 "요청을 처리하지 못했어요".
 - 레슨 다이어그램(`LessonDiagram`, Mermaid → DOMPurify)은 두 앱이 같아 공통입니다. 그래서 web-kit 의존에 `mermaid`와 `dompurify`가 들어왔고, Mermaid는 처음 쓸 때 불러옵니다.
 - 레슨 단계 "직접 해 보기"/"예제 따라가기"와 해설 절 "실행 결과 해설"/"단계별 해설"은 `texts.stepTry`·`sectionWalkthrough`입니다(기본값은 Go 문구).
@@ -397,7 +397,7 @@ interface ItemRuntime {
 ```
 
 - **렌더러 묶음**: JavaScript는 `@proginone/exercise-kit-ui`에서, Go는 앱 안의 렌더러에서 묶음을 만듭니다. 묶음이 앱에서 오므로 Go 렌더러를 패키지로 옮길 필요는 없습니다.
-- **실행 방식**: `client`는 지금 JavaScript `PracticeItem`의 실행 계획 받기 → 러너 실행 → 실행 결과를 답과 함께 보내기를 `useItemRuntime`으로 넘깁니다. 웹 과제 미리보기와 예측 문제의 "실제로 실행해 보기"도 `rendererProps`로 갑니다. `server`는 런타임 훅이 없고, 렌더러가 필요한 실행(Go "실행" 버튼)을 스스로 합니다. 튜터에 보내는 코드·실행 결과와 AI 설정의 "내 코드와 마지막 실행 결과" 안내는 `client`일 때만 있습니다.
+- **실행 방식**: `client`는 지금 JavaScript `PracticeItem`의 실행 계획 받기 → 러너 실행 → 실행 결과를 답과 함께 보내기를 `useItemRuntime`으로 넘깁니다. 웹 과제 미리보기와 예측 문제의 "실제로 실행해 보기"도 `rendererProps`로 갑니다. `server`는 런타임 훅이 없고, 렌더러가 필요한 실행(Go "실행" 버튼)을 스스로 합니다. 튜터에 보내는 실행 결과와 AI 설정의 "내 코드와 마지막 실행 결과" 안내는 `client`일 때만 있습니다. 코드 문제의 코드는 두 방식 모두 보냅니다(위 3b-3 구현 메모).
 - **레슨 MDX**: 공통 컴포넌트(`Section`, `Pitfall`, `CompareTable`, `InlineExercise` 등)는 web-kit이 그리고, 이름이 `lessonComponents`에 있으면 그 컴포넌트를 씁니다. 언어 컴포넌트는 MDX props와 레슨 컨텍스트(레슨 ID, 예제 초안, 예측 건너뛰기 허용 여부)를 받습니다. 예측 후 실행 설정(`lesson.predictFirst`)은 web-kit이 읽어 컨텍스트로 넘깁니다.
 - **앱 정체성**: 앱 이름은 `<WebKitProvider identity={{ displayName: 'ProgInOne Go' }}>`로 받습니다. 서버 `AppIdentity`의 `displayName`과 같은 값입니다.
 

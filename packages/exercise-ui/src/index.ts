@@ -35,9 +35,10 @@ export { InlineText } from './text/InlineText.tsx';
 export { McqSingle, type McqSingleProps } from './renderers/McqSingle.tsx';
 export { McqMulti, mcqMultiInstruction, type McqMultiProps } from './renderers/McqMulti.tsx';
 export { TrueFalse, type TrueFalseDraft, type TrueFalseProps } from './renderers/TrueFalse.tsx';
+export { ChoiceRenderer, type ChoiceRendererProps } from './renderers/choice.tsx';
+// Also `@proginone/exercise-ui/choice-model`: the same model without loading React or renderers.
 export {
   CHOICE_TYPE_IDS,
-  ChoiceRenderer,
   choiceInitialAnswer,
   choiceNotReadyReason,
   isChoiceAnswerReady,
@@ -46,9 +47,8 @@ export {
   type ChoiceAnswerByType,
   type ChoiceExercise,
   type ChoicePublicSpecByType,
-  type ChoiceRendererProps,
   type ChoiceTypeId,
-} from './renderers/choice.tsx';
+} from './renderers/choice-model.ts';
 
 // Code editor (the language comes from the language repository).
 export {

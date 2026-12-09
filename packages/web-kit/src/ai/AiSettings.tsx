@@ -83,9 +83,9 @@ export function AiSettings() {
  * state, so the learner can read it before connecting.
  */
 export function AiDataScope() {
-  // Apps that run code in the browser send the learner's code and last run to the tutor
-  // (JavaScript D-091); server-run apps do not (third-extraction.md WebLanguageKit `run`).
-  const sendsCode = useWebLanguage().kit.run.kind === 'client';
+  // Every app sends the code of a code exercise to the tutor; apps that run code in the browser
+  // also send the last run (JavaScript D-091, third-extraction.md WebLanguageKit `run`).
+  const sendsRun = useWebLanguage().kit.run.kind === 'client';
   return (
     <section aria-labelledby="ai-data-title" className={`${cardClass} ai-data-scope mt-4`}>
       <h2 id="ai-data-title" className="type-h3 text-heading">
@@ -98,11 +98,13 @@ export function AiDataScope() {
       <h3 className="ai-settings__section-title">보내는 것 (AI를 쓸 때만)</h3>
       <ul className="ai-data-scope__list">
         <li>질문, 그리고 지금 보고 있는 레슨·문제의 내용</li>
-        {sendsCode && (
+        {sendsRun ? (
           <li>
             내 코드와 마지막 실행 결과 (튜터 창의 &quot;내 코드&quot;·&quot;실행 결과&quot;를 빼면
             보내지 않아요)
           </li>
+        ) : (
+          <li>코드 문제의 내 코드 (튜터 창의 &quot;내 코드&quot;를 빼면 보내지 않아요)</li>
         )}
         <li>관련 개념의 숙련도, 진행 중인 오개념, 이 문제의 최근 풀이 기록</li>
         <li>이 문제·단원의 이전 대화와 지난 대화의 요약</li>
