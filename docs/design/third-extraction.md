@@ -1,11 +1,11 @@
 # 3차 분리 설계: 언어 저장소의 서버·웹 공통 부분
 
 JavaScript 앱과 Go 앱의 서버(`apps/server`)와 웹(`apps/web`)에서 실제로 겹치는 부분을 공통 패키지로 옮기는 계획입니다.
-[D-090][decisions]의 3차 분리이고, 층별로 나눠 세 번에 옮깁니다.
+[D-090][decisions]의 3차 분리이고, 층별로 나눠 옮깁니다(서버·웹 세 단계, 웹 뒤에 콘텐츠 도구).
 
 - 상태: 검토 중(사용자 방향 승인 2026-11-29, 결정 번호는 JavaScript 저장소의 결정 기록에서 매김)
 - 작성: Go 저장소 작업 세션(AI 초안)
-- 최종 수정: 2026-12-09(AI 화면 CSS를 web-kit으로)
+- 최종 수정: 2026-12-09(4단계 콘텐츠 도구 설계)
 - 관련 문서: [D-090, D-096, D-097][decisions], Go 저장소 [G-001][go-decisions]
 
 [decisions]: https://github.com/ProgInOne/javascript/blob/develop/docs/decisions.md
@@ -58,6 +58,7 @@ Go 앱은 JavaScript 앱의 서버와 웹을 복사한 뒤 JavaScript 전용 부
 | 2b | `@proginone/server-kit`(같은 패키지에 추가) | 학습층: content.db 읽기, 학습·복습·연습 서비스, 튜터·평가·메모리 서비스, 템플릿 문제, 코드 초안, 연습 돌아보기, 앱 구성(`app.ts`)과 그 라우트 | `LanguageKit`(문제 유형 레지스트리, 실행 방식, 풀이 보기의 언어 유형 부분, 코드 초안 대상), 언어별 라우트와 프로젝트 진행률 |
 | 3a | `@proginone/web-kit` | 웹 기반층: API 클라이언트와 공통 조회, 공통 lib, 코드 초안 저장, 앱 셸 부품, 공통 CSS | 앱 정체성(이름), 초안 답안↔파일 변환 |
 | 3b | `@proginone/web-kit`(같은 패키지에 추가) | 화면: 대시보드, 복습, 개념, 목표, 설정, 데이터, 튜터, 연습, 레슨 읽기, 평가 | `WebLanguageKit`(문제 렌더러 묶음, 실행 방식, 레슨 MDX 컴포넌트, 코드 언어 표기), 언어별 화면·설정 항목 |
+| 4 | `@proginone/content-kit` | 콘텐츠 도구(`tools/content-cli`)의 읽기·검사·`content.db` 빌드·기대값·별칭·MDX 파싱, 템플릿·분량·보고서 엔진 | `ContentLanguageKit`(과정 언어, 개념 참고 문서, MDX 컴포넌트, 용도별 유형, 문제 유형 검증, 언어 규칙, 템플릿·분량 설정). CLI 진입점과 실행 검증은 앱 |
 
 1단계가 가장 쉽고 효과가 확실합니다. 언어와 무관하고 거의 똑같기 때문입니다.
 2, 3단계는 1단계를 옮겨 본 경험과 그사이 바뀐 차이를 보고 각자 설계 문서(이 문서의 개정)에서 세부를 정합니다.
@@ -435,6 +436,71 @@ interface ItemRuntime {
 - **라우트 트리를 패키지가 코드로 만들기**(코드 기반 라우트 함수 내보내기): 경로 타입이 정확해지지만, 두 앱 모두 파일 라우트와 자동 코드 분할을 버려야 하고 앱별 라우트를 끼우는 방식이 복잡해집니다. 고르지 않습니다.
 - **Go 렌더러를 Go 저장소 패키지로 옮겨 JavaScript와 모양 맞추기**: 묶음을 앱에서 넘기는 한 위치는 상관없으므로 3단계의 조건으로 두지 않습니다. 필요해지면 Go 저장소에서 따로 정합니다.
 - **화면 하나씩 옮기기**: PR은 작아지지만, 화면이 공유하는 조회·초안·lib를 옮길 때마다 앱 import가 얽힙니다. 기반층을 먼저(3a) 옮깁니다.
+
+### 4단계: 콘텐츠 도구
+
+2026-12-09 웹 분리(3b)를 마친 뒤 두 저장소(JavaScript `develop`, Go `develop`)를 다시 비교했습니다.
+웹과 서버에 남은 같은 파일은 앱에 있어야 하는 라우트 파일과 몇 줄짜리 차이뿐이었습니다(그때 찾은 `ai.css` 사본은 web-kit으로 옮김).
+가장 큰 중복은 콘텐츠 도구 `tools/content-cli`입니다. 테스트를 빼면 JavaScript 4,600줄, Go 2,900줄이고, 같은 경로 파일이 20개입니다.
+
+| 갈래 | 파일 | 두 앱의 차이 |
+|---|---|---|
+| 거의 같음 | `load`, `aliases`, `diagram`(+`diagram-worker`), `hash`, `naming`, `diagnostics`, `expectations`, `mdx` | 결정 번호 표기, 언어 스키마 이름, MDX 컴포넌트 목록, 예측 기대값 해시에 넣는 필드 |
+| 뼈대는 같고 규칙이 다름 | `check`, `build` | JavaScript만 CSS 과정 유형 제한, 직접 써 보기(`TryIt`), 프로젝트 단원 규칙, 템플릿·분량 검사가 있음. Go는 그 자리에서 "아직 지원하지 않음" 오류 |
+| JavaScript에만 있음 | `templates`, `quantity`, `report`, `verify/*` | 템플릿은 지금 `javascript` 과정만, 분량 규칙은 JavaScript·HTML/CSS 기준 |
+| 언어마다 다름 | `schema`, `kit`, `run-check`, `cli` | 과정 언어, 개념 참고 문서(MDN/go.dev), 실행 검증(브라우저 러너/Go 툴체인) |
+
+`content.db`의 테이블 정의는 이미 `content-schema/db`에 있지만, 그 테이블을 채우는 코드(`build.ts`)는 두 벌입니다.
+서버(`server-kit`)가 읽는 DB를 두 도구가 따로 만들고 있어 어긋날 위험이 가장 큰 곳입니다.
+그리고 JavaScript에 생긴 템플릿·분량·보고서 기능이 Go에 들어가려면 다시 복사해야 합니다.
+
+2026-12-09 사용자가 아래 방향을 승인했습니다.
+
+#### 새 패키지 `@proginone/content-kit`
+
+- Node 전용 라이브러리입니다. 읽기(`load`), 검사(`check`), `content.db` 빌드(`build`), 실행 기대값 저장소(`expectations`), 공개 slug 별칭(`aliases`), MDX 파싱(`mdx`), 다이어그램 검사(`diagram`), 진단(`diagnostics`), 해시·이름 규칙, 템플릿·분량·보고서 엔진을 둡니다.
+- 각 앱의 `tools/content-cli`는 CLI 진입점(`cli.ts`), 언어 묶음, 실행 검증(`run-check`, JavaScript `verify/*`)만 남는 얇은 도구가 됩니다. 명령과 옵션, `pnpm content:*` 스크립트는 그대로입니다.
+- `content-schema`에 넣지 않습니다. 서버도 `content-schema`를 쓰므로 unified·mermaid·jsdom·better-sqlite3가 서버 의존에 딸려 갑니다.
+- CLI 실행 파일까지 core에 두고 설정 파일로 언어를 끼우는 방식도 고르지 않습니다. 실행 검증(브라우저/Go)이 앱의 실행기와 패키지에 묶여 있어서 끼우는 방식이 복잡해집니다.
+
+#### 언어 주입: `ContentLanguageKit`
+
+2b의 `LanguageKit`, 3단계의 `WebLanguageKit`처럼 언어가 정하는 것만 받습니다.
+
+| 항목 | 내용 | JavaScript | Go |
+|---|---|---|---|
+| `courseLanguages` | 과정 `language` 값 | `html`, `css`, `javascript` | `go` |
+| `concept` | 개념 스키마 확장과 참고 문서 주소(`docUrlOf`) | `mdn` 경로 → MDN | `doc` 주소(go.dev, pkg.go.dev) |
+| `mdxComponents` | 공통 컴포넌트(`InlineExercise`, `Diagram`, 절 컴포넌트 등)에 더하는 것과 `RunnableExample` 속성 | `TryIt`, `ValueTrace`, `MdnLink`, `RunnableExample`(js·html·css·web) | `RunnableExample`(go, `expectError`) |
+| `usageTypes` | `usage: check`·`try`에 쓸 수 있는 유형 | check: 선택형+`fill_blank`(텍스트)+`predict_output`, try: `web_task`·`implement_function`·`fix_bug` | check: 선택형, try: 없음 |
+| `exercises` | 문제 유형 검증·정답 가리기·유출 지문(지금의 `kit.ts`, 앱의 exercise-kit 레지스트리) | 같음 | 같음 |
+| `expectationFields(spec)` | 예측 기대값 해시에 넣는 spec 필드 | `lang`, `expression` 등 | `stdin` 등 |
+| `rules` | 언어 추가 검사(레슨·문제 단위 훅) | CSS 과정 유형 제한, 직접 써 보기 규칙, 프로젝트 단원 규칙 | 없음 |
+| `projectExerciseOf` | 프로젝트 단원의 프로젝트 문제(빌드 때 `usage: project`로 씀) | `web_task` 마일스톤 | 없음 |
+| `templates` | 템플릿을 받는 과정 언어와 변형 만들기 | `javascript` | 없음 |
+| `quantity` | 분량 규칙의 유형 분류, 과정 묶음, 기준 범위 | JavaScript·HTML/CSS 기준 | 없음 |
+
+- 언어 묶음이 주지 않은 기능은 지금 Go처럼 그 콘텐츠를 오류로 막습니다. 예를 들어 `templates`가 없으면 `templates/` 폴더가 오류이고, `usageTypes.try`가 비어 있으면 `usage: try` 문제가 오류입니다. 그래서 두 앱 모두 전환으로 검사 결과가 바뀌지 않습니다.
+- "개념을 소개하는 단원에는 직접 써 보기가 하나 이상" 같은 직접 써 보기·프로젝트 규칙은 JavaScript 언어 묶음의 `rules`입니다. 공통으로 두면 Go 콘텐츠가 전환과 함께 오류를 냅니다.
+- Go의 분량 기준과 Go 템플릿은 Go 저장소에서 따로 정하고, 정해지면 Go 언어 묶음에 `quantity`·`templates`를 더합니다.
+
+#### 앱에 남기는 것
+
+- CLI 진입점: 명령 해석, 실행 검증 준비(브라우저 설치 안내, Go 툴체인 찾기), 종료 코드.
+- 실행 검증: JavaScript의 헤드리스 Chromium 러너와 검증 사례(`verify/*`), Go의 Go 실행(`run-check`). 둘 다 공통 기대값 저장소에 결과를 씁니다.
+- 언어 묶음(`schema.ts`, `kit.ts`를 합친 것)과 그 테스트, 실제 콘텐츠를 쓰는 테스트(Go `code-grading.test.ts` 등).
+
+#### 테스트
+
+- 패키지 테스트는 선택형만 쓰는 시험 언어 묶음과 시험 콘텐츠(`src/test`, 배포하지 않음)로 언어 없이 돌립니다. 두 앱의 `check.test.ts`·`build.test.ts`·`mdx.test.ts`·`aliases.test.ts` 중 언어와 무관한 사례를 옮깁니다.
+- 템플릿·분량 엔진은 시험 언어 묶음에 가상의 템플릿 언어와 분량 기준을 주어 테스트합니다.
+- 앱에는 언어 규칙과 실행 검증 테스트가 남습니다.
+
+#### 나누는 방식과 확인
+
+- core 코드 PR 하나, minor 하나(`0.12.0`)로 옮깁니다. 두 앱 모두 `content-cli` 전체를 한 번에 바꿔 타야 해서, 둘로 나누면 중간 상태의 주입 지점을 한 번 더 만들어야 합니다. 대신 PR 안의 커밋을 층별로 나눕니다(기반 → 검사 → 빌드 → 템플릿·분량·보고서).
+- 두 앱은 전환 전후의 `content:build` 결과를 비교합니다. `content.db`의 모든 테이블 내용(정렬한 덤프)이 같아야 하고, `content:check`·`content:check:run`의 진단도 같아야 합니다.
+- 작업 중에는 두 앱이 `tools/content-cli`를 바꾸지 않습니다. 바꿔야 하면 core PR에 함께 넣습니다(JavaScript 작업 세션 확인: 2026-11-29 이후 버전 올리기 말고는 변경 없음, 예정된 큰 변경 없음).
 
 ### 진행 방식
 
