@@ -1,5 +1,13 @@
 # @proginone/web-kit
 
+## 0.12.0
+
+### Patch Changes
+
+- @proginone/exercise-ui@0.12.0
+  - @proginone/shared@0.12.0
+  - @proginone/ui@0.12.0
+
 ## 0.11.0
 
 ### Minor Changes

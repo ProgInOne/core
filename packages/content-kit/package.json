@@ -1,0 +1,57 @@
+{
+  "name": "@proginone/content-kit",
+  "version": "0.12.0",
+  "description": "콘텐츠 도구의 공통 부분: 읽기, 검사, content.db 빌드, 실행 기대값, 별칭, MDX 파싱, 다이어그램 검사, 실행 검증 순서, 템플릿·분량·보고서 엔진",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ProgInOne/core.git",
+    "directory": "packages/content-kit"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/test"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@proginone/content-schema": "workspace:^",
+    "jsdom": "^31.0.1",
+    "mermaid": "^12.3.0",
+    "remark-cjk-friendly": "^2.3.4",
+    "remark-gfm": "^4.0.1",
+    "remark-mdx": "^3.1.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "better-sqlite3": "^13.2.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "better-sqlite3": "^13.2.0",
+    "@types/jsdom": "^30.0.0",
+    "@types/mdast": "^4.0.4",
+    "mdast-util-mdx-expression": "^2.0.1",
+    "mdast-util-mdx-jsx": "^3.2.1",
+    "mdast-util-mdxjs-esm": "^2.0.1",
+    "drizzle-orm": "^0.45.4"
+  }
+}
