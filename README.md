@@ -27,6 +27,7 @@ ProgInOne의 학습 언어 저장소들이 함께 쓰는 공통 패키지(`@prog
 | `@proginone/learner-store` | 학습 기록 데이터베이스(user.db)의 스키마, 마이그레이션, 저장소 함수 | [옮김](packages/learner-store/README.md) (3차 분리 1단계) |
 | `@proginone/server-kit` | 언어 앱 서버의 공통 기반층(설정, 로그, HTTP 보안·오류, 설정·백업·AI 제공자 서비스와 라우트) | [옮김](packages/server-kit/README.md) (3차 분리 2a) |
 | `@proginone/web-kit` | 언어 앱 웹의 공통 기반층(API 조회, 코드 초안, lib, 앱 셸 조각, 공통 CSS). 화면은 3b | [옮김](packages/web-kit/README.md) (3차 분리 3a) |
+| `@proginone/content-kit` | 언어 앱 콘텐츠 도구의 공통 부분(읽기·검사·content.db 빌드·기대값·실행 검증 순서·템플릿·분량·보고서) | [옮김](packages/content-kit/README.md) (3차 분리 4단계) |
 
 언어마다 다른 부분(콘텐츠, 코드 실행 샌드박스, 채점 검사, 에디터 언어 설정)은 언어 저장소에 둡니다.
 
