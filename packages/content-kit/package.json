@@ -1,6 +1,6 @@
 {
   "name": "@proginone/content-kit",
-  "version": "0.0.0",
+  "version": "0.12.0",
   "description": "콘텐츠 도구의 공통 부분: 읽기, 검사, content.db 빌드, 실행 기대값, 별칭, MDX 파싱, 다이어그램 검사, 실행 검증 순서, 템플릿·분량·보고서 엔진",
   "type": "module",
   "repository": {
