@@ -486,6 +486,7 @@ interface ItemRuntime {
 - Go의 분량 기준과 Go 템플릿은 Go 저장소에서 따로 정하고, 정해지면 Go 언어 묶음에 `quantity`·`templates`를 더합니다.
 - 프로젝트 단원의 공통 규칙(모듈마다 프로젝트 단원 하나)은 공통 검사에 둡니다. 프로젝트 문제가 무엇인지(`projectExerciseOf`)와 그 문제의 규칙은 언어 묶음이 정합니다.
 - 템플릿 엔진과 템플릿 유형은 언어 저장소의 exercise-kit에 남습니다. content-kit은 템플릿의 개념·오개념 참조 검사, 빌드 때 표본 seed의 변형 풀 만들기, 변형 기대값 대조, `content.db`에 쓰기만 하고, 엔진은 `templates`로 받습니다.
+- 표본 seed는 64비트입니다(exercise-core의 `seedFromString`). `TemplateEngine`의 `sampleSeeds`·`instantiateTemplate`은 seed를 `bigint`으로 주고받아, 변형 ID와 `template-expected.json`이 그대로 유지됩니다.
 - 실행 검증 순서는 content-kit이 맡습니다. 첫 검사에 오류가 없으면 실행할 항목(문제·레슨 예제·템플릿 변형)을 모아 언어 묶음의 `verify`로 동시에 확인하고, 예측·템플릿 기대값 파일을 쓴 뒤 기대값을 넣어 다시 검사합니다. `--frozen`이면 파일이 달라질 때 쓰지 않고 실패합니다. 동시 실행 수는 앱이 넘깁니다(JavaScript 4, Go 1로 지금의 순차 실행 유지). Go의 `run-check`는 유형별 순차 함수에서 항목별 `verify` 훅을 만드는 모양으로 바꿉니다.
 - 2026-12-09 JavaScript 작업 세션이 JavaScript `content-cli`와 대조해 위 표의 훅 모양(판정 함수, 해시 객체 함수, 참조 훅, 템플릿 엔진 주입, 분량 세부)을 보탰습니다. 같은 세션이 실행 검증 순서 공통화를 제안했고, 2026-12-10 사용자가 승인했습니다.
 
