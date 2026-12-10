@@ -105,9 +105,11 @@ export interface TemplateEngineInstance {
 
 export interface TemplateEngine {
   parseTemplate(source: Record<string, unknown>): unknown;
-  instantiateTemplate(template: unknown, seed: number): TemplateEngineInstance;
+  /** `seed` is the engine's 64-bit seed (exercise-core uses `bigint`). */
+  instantiateTemplate(template: unknown, seed: bigint): TemplateEngineInstance;
   paramSpaceSize(params: unknown): number;
-  sampleSeeds(id: string, sampleSize: number): number[];
+  /** 64-bit seeds of the build-time samples (exercise-core derives them with `seedFromString`). */
+  sampleSeeds(id: string, sampleSize: number): bigint[];
   /** Whether the error came from the engine (its message is shown to authors). */
   isEngineError(error: unknown): boolean;
   /** Extra lines after the message (engine details). */
