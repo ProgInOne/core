@@ -150,14 +150,15 @@ export function fakeEngine(): TemplateEngine {
       return {
         variantId,
         render: { prompt: `문제 ${String(seed)}`, code: `run(${String(seed)})` },
-        spec: { ...t.spec, seed },
+        spec: { ...t.spec, seed: seed.toString(16) },
         hints: ['힌트 1', '힌트 2', '힌트 3'],
         explanation: '설명',
       };
     },
     paramSpaceSize: () => 100,
+    // 64-bit seeds, as `seedFromString` makes them: the low bits must survive.
     sampleSeeds: (id, n) =>
-      Array.from({ length: n }, (_, i) => i + 1).map((i) => i * 7 + id.length),
+      Array.from({ length: n }, (_, i) => (1n << 60n) + BigInt(i) * 7n + BigInt(id.length)),
     isEngineError: (error) => error instanceof FakeEngineError,
     errorDetails: (error) => (error instanceof FakeEngineError ? [error.message] : []),
   };

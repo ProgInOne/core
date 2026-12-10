@@ -58,6 +58,17 @@ describe('checkTemplates', () => {
     expect(new Set(tpl?.variants.map((v) => v.variantId)).size).toBe(5);
   });
 
+  it('keeps the full 64-bit seed in variant IDs', () => {
+    const tpl = templateOf(contentWithTemplate());
+    const seeds = engine.sampleSeeds(TEMPLATE, 5);
+    expect(tpl?.variants.map((v) => v.variantId)).toEqual(
+      seeds.map((s) => `${TEMPLATE}@${s.toString(16)}`),
+    );
+    // Seeds above Number.MAX_SAFE_INTEGER differ only in their low bits.
+    expect(seeds[0]).toBeGreaterThan(BigInt(Number.MAX_SAFE_INTEGER));
+    expect(new Set(tpl?.variants.map((v) => v.variantId)).size).toBe(5);
+  });
+
   it('requires execution records for approved templates', () => {
     const root = contentWithTemplate();
     const messages = checkContent(root, { language }).diagnostics.items.map((d) => d.message);
