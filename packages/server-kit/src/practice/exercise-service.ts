@@ -28,6 +28,7 @@ import { inActiveAssessment } from '@proginone/learner-store/practice-sets';
 import { AppError } from '../http/errors.ts';
 import type { Clock } from '../clock.ts';
 import type { ContentAccess } from '../content/content-access.ts';
+import { runSourceFor } from '../language.ts';
 import { kit, loadSpec } from './kit.ts';
 import { solutionView } from './solution-view.ts';
 
@@ -167,10 +168,16 @@ export class ExerciseService {
   runPlan(id: string, request: RunPlanRequest): unknown {
     const exercise = this.#exercise(id);
     const { def, spec } = loadSpec(this.#content.language.registry, exercise);
-    if (!def.supportsRunPlan || !def.requiresRun(spec)) {
-      throw new AppError('EXERCISE_NOT_RUNNABLE', 409, '이 문제는 코드를 실행하지 않습니다.', {
-        details: { type: exercise.type },
-      });
+    const source = runSourceFor(this.#content.language.runSource, exercise.type, spec);
+    if (source.kind !== 'client' || !def.supportsRunPlan || !def.requiresRun(spec)) {
+      throw new AppError(
+        'EXERCISE_NOT_RUNNABLE',
+        409,
+        '이 문제는 브라우저에서 실행하지 않습니다.',
+        {
+          details: { type: exercise.type },
+        },
+      );
     }
     return kit(() =>
       this.#content.language.registry.buildRunPlan({
