@@ -15,7 +15,7 @@ import { ApiRequestError } from '../api/client.ts';
 import { useSettings } from '../api/queries.ts';
 import { cardClass, pageTitleClass } from '../shell/layout.ts';
 import { formatResetTime } from '../lib/format.ts';
-import { useWebLanguage } from '../language/language.tsx';
+import { hasClientRuns, useWebLanguage } from '../language/language.tsx';
 import { useSaveSetting } from '../settings/useSaveSetting.ts';
 import {
   useAiCancelLogin,
@@ -84,8 +84,9 @@ export function AiSettings() {
  */
 export function AiDataScope() {
   // Every app sends the code of a code exercise to the tutor; apps that run code in the browser
-  // also send the last run (JavaScript D-091, third-extraction.md WebLanguageKit `run`).
-  const sendsRun = useWebLanguage().kit.run.kind === 'client';
+  // (all types, or some through a resolver: React + Next) also send the last run
+  // (JavaScript D-091, third-extraction.md WebLanguageKit `run`).
+  const sendsRun = hasClientRuns(useWebLanguage().kit.run);
   return (
     <section aria-labelledby="ai-data-title" className={`${cardClass} ai-data-scope mt-4`}>
       <h2 id="ai-data-title" className="type-h3 text-heading">

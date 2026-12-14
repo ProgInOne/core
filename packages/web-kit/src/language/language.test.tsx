@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { WEB_KIT_ROUTES } from '../routes.ts';
-import { renderApp, TEST_CLIENT_LANGUAGE } from '../test/render-app.tsx';
+import { renderApp, TEST_CLIENT_LANGUAGE, TEST_MIXED_LANGUAGE } from '../test/render-app.tsx';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -53,6 +53,13 @@ describe('WebLanguageKit', () => {
   it('lists the code and last run for a client-run language', async () => {
     renderApp('/settings/ai', () => notFound, {
       language: TEST_CLIENT_LANGUAGE,
+    });
+    expect(await screen.findByText(/내 코드와 마지막 실행 결과/)).toBeInTheDocument();
+  });
+
+  it('lists the last run when only some types resolve to the browser run', async () => {
+    renderApp('/settings/ai', () => notFound, {
+      language: TEST_MIXED_LANGUAGE,
     });
     expect(await screen.findByText(/내 코드와 마지막 실행 결과/)).toBeInTheDocument();
   });

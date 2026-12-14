@@ -4,3 +4,6 @@ packages:
 # Dependency build scripts are opt-in (same policy as the language repositories).
 allowBuilds:
   esbuild: false
+
+overrides:
+  '@esbuild-kit/core-utils>esbuild': ^0.25.0

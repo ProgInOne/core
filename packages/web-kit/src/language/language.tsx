@@ -111,6 +111,37 @@ export interface CodeItemLayoutProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
+ * Where one exercise type runs; must match the server's `RunSource` of the same type. `client`:
+ * the browser runs the learner's code (`useItemRuntime`) and sends the run with the answer, and
+ * the tutor may see the code and the last run. `server`: the renderer runs what it needs by
+ * itself.
+ */
+export type WebRun =
+  { kind: 'client'; useItemRuntime: (input: ItemRuntimeInput) => ItemRuntime } | { kind: 'server' };
+
+/**
+ * Chooses the run of an exercise type from its public spec. An app may mix runs (React in the
+ * browser, Next.js on the server); the server's `RunSourceResolver` pair gets the full spec, so
+ * decide from fields that the public spec keeps.
+ */
+export interface WebRunResolver {
+  resolve(typeId: string, spec: unknown): WebRun;
+}
+
+/** One run for the app, or one chosen per exercise type ({@link WebRunResolver}). */
+export type WebRunSources = WebRun | WebRunResolver;
+
+/** The run of one exercise type (the value itself for an app with a single run). */
+export function runOf(run: WebRunSources, typeId: string, spec: unknown): WebRun {
+  return 'resolve' in run ? run.resolve(typeId, spec) : run;
+}
+
+/** Whether some exercise type runs in the browser (the AI data scope mentions runs then). */
+export function hasClientRuns(run: WebRunSources): boolean {
+  return 'resolve' in run || run.kind === 'client';
+}
+
+/**
  * What the shared screens need to know about the app's language (third extraction 3b; the
  * server's `LanguageKit` is its pair). See docs/design/third-extraction.md.
  */
@@ -141,14 +172,8 @@ export interface WebLanguageKit {
     loadLegacyDraft?:
       ((key: { setId: string; itemId: string }) => DraftSnapshot | null) | undefined;
   };
-  /**
-   * Where code exercises run; must match the server's `RunSource`. `client`: the browser runs
-   * the learner's code (`useItemRuntime`) and sends the run with the answer, and the tutor may see
-   * the code and the last run. `server`: the renderer runs what it needs by itself.
-   */
-  run:
-    | { kind: 'client'; useItemRuntime: (input: ItemRuntimeInput) => ItemRuntime }
-    | { kind: 'server' };
+  /** Where code exercises run; must match the server's `RunSources` (a value or a resolver). */
+  run: WebRunSources;
   /** Problem | work layout of code exercises; without it they use the single column. */
   CodeItemLayout?: ComponentType<CodeItemLayoutProps> | undefined;
   /** Lesson MDX components of the language, used before the shared ones of the same name. */

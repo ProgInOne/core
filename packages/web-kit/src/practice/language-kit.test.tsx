@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CodeItemLayoutProps, WebLanguageKit } from '../language/language.tsx';
 import { renderApp, TEST_CLIENT_LANGUAGE, TEST_LANGUAGE } from '../test/render-app.tsx';
+import { TEST_CLIENT_RUN } from '../test/test-language.tsx';
 import {
   attemptResponse,
   item,
@@ -175,6 +176,23 @@ describe('the run of a code exercise', () => {
     await user.keyboard("{Control>}'{/Control}");
     expect(await screen.findByText('실행함: print(2)')).toBeVisible();
     expect(calls.some((c) => c.path === '/attempts')).toBe(false);
+  });
+
+  it('mixed: resolves the run of each item from its type and public spec', async () => {
+    const resolve = vi.fn(() => TEST_CLIENT_RUN);
+    const first = open(api(codeView({ requiresRun: true })), {
+      ...TEST_LANGUAGE,
+      run: { resolve },
+    });
+    expect(await screen.findByRole('button', { name: '실행' })).toBeVisible();
+    expect(resolve).toHaveBeenCalledWith('demo_code', { starter: '' });
+    first.unmount();
+
+    const server = vi.fn(() => ({ kind: 'server' as const }));
+    open(api(codeView({ requiresRun: true })), { ...TEST_LANGUAGE, run: { resolve: server } });
+    expect(await screen.findByRole('textbox', { name: '코드' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: '실행' })).not.toBeInTheDocument();
+    expect(server).toHaveBeenCalledWith('demo_code', { starter: '' });
   });
 });
 

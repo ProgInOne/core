@@ -1,7 +1,15 @@
 import { attemptResponseSchema, tryAttemptResponseSchema } from '@proginone/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { ECHO, echoAnswer, echoRun, type FixtureExercise } from '../../test/content-fixture.ts';
-import { serverLanguage, type EchoPlan, type EchoRun } from '../../test/language.ts';
+import {
+  clientRunSource,
+  resolvingLanguage,
+  serverLanguage,
+  serverRunSource,
+  type EchoPlan,
+  type EchoRun,
+  type EchoSpec,
+} from '../../test/language.ts';
 import { count, MINUTE, practiceApp } from '../../test/practice-app.ts';
 import { errorCode, lessonSet, type Ctx } from '../../test/practice-flow.ts';
 
@@ -18,12 +26,17 @@ async function echoItem(ctx: Ctx) {
   return item;
 }
 
-function submitEcho(ctx: Ctx, item: { id: string; exerciseId: string }, extra: object = {}) {
+function submitEcho(
+  ctx: Ctx,
+  item: { id: string; exerciseId: string },
+  extra: object = {},
+  stdout = RIGHT,
+) {
   ctx.clock.now += MINUTE;
   return ctx.call('POST', '/attempts', {
     practiceSetItemId: item.id,
     exerciseId: item.exerciseId,
-    answer: echoAnswer(RIGHT),
+    answer: echoAnswer(stdout),
     confidence: 'sure',
     startedAt: ctx.clock.now - 40_000,
     activeMs: 30_000,
@@ -37,6 +50,13 @@ const stored = (ctx: Ctx) =>
       'SELECT s.run_result_json AS run, a.grading_json AS grading, a.engine_applied AS applied FROM submissions s JOIN attempts a ON a.id = s.attempt_id',
     )
     .all() as { run: string | null; grading: string; applied: number }[];
+
+function runner(stdout = RIGHT) {
+  const runPlan = vi.fn((_plan: EchoPlan): Promise<EchoRun> =>
+    Promise.resolve({ status: 'ok', stdout }),
+  );
+  return { runPlan };
+}
 
 describe('client run source', () => {
   it('grades the browser run and stores it with its status', async () => {
@@ -88,13 +108,6 @@ describe('client run source', () => {
 });
 
 describe('server run source', () => {
-  const runner = (stdout = RIGHT) => {
-    const runPlan = vi.fn((_plan: EchoPlan): Promise<EchoRun> =>
-      Promise.resolve({ status: 'ok', stdout }),
-    );
-    return { runPlan };
-  };
-
   it('answers 409 without a runner and writes nothing', async () => {
     const ctx = await practiceApp({ extraExercises: [ECHO], language: serverLanguage() });
     const item = await echoItem(ctx);
@@ -146,5 +159,91 @@ describe('server run source', () => {
     expect(res.status).toBe(200);
     expect(tryAttemptResponseSchema.parse(res.json).attempt.correct).toBe(false);
     expect(r.runPlan).toHaveBeenCalledOnce();
+  });
+});
+
+// One app, two kinds of code exercise: React runs in the browser, a Next.js app on the server.
+// The resolver gets the type and the validated full spec, so its choice matches grading.
+const SERVER_RIGHT = 'SERVER-MARK!';
+const SERVER_ECHO: FixtureExercise = {
+  ...ECHO,
+  id: `${ECHO.id}-server`,
+  spec: {
+    ...(ECHO.spec as EchoSpec),
+    solution: { files: [{ path: 'main.txt', content: SERVER_RIGHT }] },
+    expected: SERVER_RIGHT,
+  },
+};
+
+function mixedLanguage(r: ReturnType<typeof runner>) {
+  return resolvingLanguage((_typeId, rawSpec) =>
+    (rawSpec as EchoSpec).expected === SERVER_RIGHT ? serverRunSource(r) : clientRunSource(),
+  );
+}
+
+async function echoItemOf(ctx: Ctx, exerciseId: string) {
+  const item = (await lessonSet(ctx)).items.find((i) => i.exerciseId === exerciseId);
+  if (!item) throw new Error(`the lesson set misses ${exerciseId}`);
+  return item;
+}
+
+describe('run source resolver', () => {
+  it('uses the client source for one type and the server source for another', async () => {
+    const clientRunner = runner();
+    const clientCtx = await practiceApp({
+      extraExercises: [ECHO],
+      language: mixedLanguage(clientRunner),
+    });
+    const clientItem = await echoItemOf(clientCtx, ECHO.id);
+    const clientRes = await submitEcho(clientCtx, clientItem, { runResult: echoRun(RIGHT) });
+    expect(clientRes.status).toBe(201);
+    expect(JSON.parse(stored(clientCtx)[0]?.run ?? 'null')).not.toBeNull();
+    expect(clientRunner.runPlan).not.toHaveBeenCalled();
+
+    const serverRunner = runner(SERVER_RIGHT);
+    const serverCtx = await practiceApp({
+      extraExercises: [SERVER_ECHO],
+      language: mixedLanguage(serverRunner),
+    });
+    const serverItem = await echoItemOf(serverCtx, SERVER_ECHO.id);
+    const serverRes = await submitEcho(serverCtx, serverItem, {}, SERVER_RIGHT);
+    expect(serverRes.status).toBe(201);
+    expect(attemptResponseSchema.parse(serverRes.json).attempt.outcome).toBe('correct');
+    expect(serverRunner.runPlan).toHaveBeenCalledOnce();
+    expect(stored(serverCtx)[0]?.run).toBeNull();
+  });
+
+  it('rejects a client run result for a type that runs on the server', async () => {
+    const r = runner(SERVER_RIGHT);
+    const ctx = await practiceApp({ extraExercises: [SERVER_ECHO], language: mixedLanguage(r) });
+    const item = await echoItemOf(ctx, SERVER_ECHO.id);
+    const res = await submitEcho(ctx, item, { runResult: echoRun(SERVER_RIGHT) }, SERVER_RIGHT);
+    expect(res.status).toBe(400);
+    expect(errorCode(res.json)).toBe('VALIDATION_RUN_RESULT_INVALID');
+    expect(r.runPlan).not.toHaveBeenCalled();
+    expect(count(ctx, 'attempts')).toBe(0);
+  });
+
+  it('opens the run-plan route for client types only', async () => {
+    const r = runner();
+    const clientCtx = await practiceApp({ extraExercises: [ECHO], language: mixedLanguage(r) });
+    const plan = await clientCtx.call(
+      'POST',
+      `/exercises/${encodeURIComponent(ECHO.id)}/run-plan`,
+      { answer: echoAnswer(RIGHT), purpose: 'grading' },
+    );
+    expect(plan.status).toBe(200);
+
+    const serverCtx = await practiceApp({
+      extraExercises: [SERVER_ECHO],
+      language: mixedLanguage(r),
+    });
+    const rejected = await serverCtx.call(
+      'POST',
+      `/exercises/${encodeURIComponent(SERVER_ECHO.id)}/run-plan`,
+      { answer: echoAnswer(SERVER_RIGHT), purpose: 'grading' },
+    );
+    expect(rejected.status).toBe(409);
+    expect(errorCode(rejected.json)).toBe('EXERCISE_NOT_RUNNABLE');
   });
 });

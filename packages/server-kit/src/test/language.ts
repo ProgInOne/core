@@ -8,7 +8,7 @@ import {
 } from '@proginone/exercise-core';
 import { z } from 'zod';
 import type { AppIdentity } from '../identity.ts';
-import type { CodeRunner, LanguageKit } from '../language.ts';
+import type { CodeRunner, LanguageKit, RunSource } from '../language.ts';
 
 // A language without a language: the common choice types plus one fake code type, so the
 // learning layer's tests run without a real runner. The language apps test their own types.
@@ -125,20 +125,35 @@ const common = {
 };
 
 /** The browser runs the code and sends the result (like the JavaScript app). */
-export function clientLanguage(): LanguageKit<EchoRun, EchoPlan> {
+export function clientRunSource(): RunSource<EchoRun, EchoPlan> {
   return {
-    ...common,
-    runSource: {
-      kind: 'client',
-      parse: (raw) => {
-        const parsed = echoRunSchema.safeParse(raw);
-        return parsed.success
-          ? { success: true, data: parsed.data }
-          : { success: false, error: parsed.error.message };
-      },
-      store: (run) => ({ v: 1, truncated: false, result: { ...run } }),
-      statusOf: (run) => run.status,
+    kind: 'client',
+    parse: (raw) => {
+      const parsed = echoRunSchema.safeParse(raw);
+      return parsed.success
+        ? { success: true, data: parsed.data }
+        : { success: false, error: parsed.error.message };
     },
+    store: (run) => ({ v: 1, truncated: false, result: { ...run } }),
+    statusOf: (run) => run.status,
+  };
+}
+
+/** The browser runs the code and sends the result (like the JavaScript app). */
+export function clientLanguage(): LanguageKit<EchoRun, EchoPlan> {
+  return { ...common, runSource: clientRunSource() };
+}
+
+/** The server runs the code when grading (like the Go app). */
+export function serverRunSource(
+  runner?: CodeRunner<EchoPlan, EchoRun>,
+): RunSource<EchoRun, EchoPlan> {
+  return {
+    kind: 'server',
+    ...(runner ? { runner } : {}),
+    unavailableMessage: '코드를 실행할 수 없어요.',
+    unavailableReason: 'runner-unavailable',
+    clientRunMessage: '코드는 서버가 실행해요. 실행 결과를 보내지 마세요.',
   };
 }
 
@@ -146,14 +161,12 @@ export function clientLanguage(): LanguageKit<EchoRun, EchoPlan> {
 export function serverLanguage(
   runner?: CodeRunner<EchoPlan, EchoRun>,
 ): LanguageKit<EchoRun, EchoPlan> {
-  return {
-    ...common,
-    runSource: {
-      kind: 'server',
-      ...(runner ? { runner } : {}),
-      unavailableMessage: '코드를 실행할 수 없어요.',
-      unavailableReason: 'runner-unavailable',
-      clientRunMessage: '코드는 서버가 실행해요. 실행 결과를 보내지 마세요.',
-    },
-  };
+  return { ...common, runSource: serverRunSource(runner) };
+}
+
+/** A language that chooses the run source per exercise type and spec (React + Next). */
+export function resolvingLanguage(
+  resolve: (typeId: string, spec: unknown) => RunSource<EchoRun, EchoPlan>,
+): LanguageKit<EchoRun, EchoPlan> {
+  return { ...common, runSource: { resolve } };
 }

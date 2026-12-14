@@ -57,7 +57,7 @@ import { TutorProvider, useTutorScope, type TutorScope } from '../tutor/TutorCon
 import { TutorButton, TutorLayout } from '../tutor/TutorLayout.tsx';
 import { TEST_LANGUAGE } from './test-language.tsx';
 
-export { TEST_CLIENT_LANGUAGE, TEST_LANGUAGE } from './test-language.tsx';
+export { TEST_CLIENT_LANGUAGE, TEST_LANGUAGE, TEST_MIXED_LANGUAGE } from './test-language.tsx';
 
 type Handler = (
   method: string,
