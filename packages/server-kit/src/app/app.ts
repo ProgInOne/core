@@ -27,6 +27,7 @@ import { settingsRoutes } from '../http/routes/settings.ts';
 import { aiHintRoutes, attemptAiRoutes, tutorRoutes } from './routes/tutor.ts';
 import { maintenance, MaintenanceState, security, type ExtraHost } from '../http/security.ts';
 import { webRoutes } from '../http/web.ts';
+import { hasClientRuns } from '../language.ts';
 
 /**
  * A language app's own routes and hosts (third extraction 2b): JavaScript adds its projects and
@@ -132,7 +133,7 @@ export function createApp({
     .route(
       '/exercises',
       exerciseRoutes(practice.exercises, practice.attempts, {
-        runPlan: content.language.runSource.kind === 'client',
+        runPlan: hasClientRuns(content.language.runSource),
       }),
     )
     .route(

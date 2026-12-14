@@ -47,13 +47,44 @@ export type RunSource<Run = unknown, Plan = unknown> =
     };
 
 /**
+ * Chooses the run source per exercise type and its validated spec. An app may mix sources: React
+ * problems run in the browser (`client`) while Next.js apps run on the server, on one learn/grade
+ * path. The server passes the full spec; the web bundle gets the public (redacted) spec, so a
+ * resolver must decide from fields that `redactSpec` keeps.
+ */
+export interface RunSourceResolver<Run = unknown, Plan = unknown> {
+  resolve(typeId: string, spec: unknown): RunSource<Run, Plan>;
+}
+
+/** One run source for the app, or one chosen per exercise type ({@link RunSourceResolver}). */
+export type RunSources<Run = unknown, Plan = unknown> =
+  RunSource<Run, Plan> | RunSourceResolver<Run, Plan>;
+
+/** The run source of one exercise type (the value itself for an app with a single source). */
+export function runSourceFor<Run, Plan>(
+  source: RunSources<Run, Plan>,
+  typeId: string,
+  spec: unknown,
+): RunSource<Run, Plan> {
+  return 'resolve' in source ? source.resolve(typeId, spec) : source;
+}
+
+/**
+ * Whether the app may serve `POST /exercises/:id/run-plan` (`client` types exist). A resolver can
+ * mix sources, so the route is mounted and each exercise answers for itself.
+ */
+export function hasClientRuns<Run, Plan>(source: RunSources<Run, Plan>): boolean {
+  return 'resolve' in source || source.kind === 'client';
+}
+
+/**
  * Everything the learning layer needs from a language repository (third extraction 2b): its
  * exercise registry, how runs are obtained, the solution views of its own exercise types and
  * which exercises and lesson examples keep code drafts.
  */
 export interface LanguageKit<Run = unknown, Plan = unknown> {
   registry: ExerciseRegistry<Plan>;
-  runSource: RunSource<Run, Plan>;
+  runSource: RunSources<Run, Plan>;
   /**
    * "정답 보기" for the language's exercise types (the common choice types are built in). Gets a
    * validated spec; returns `undefined` for a type it does not know (shown as `none`).

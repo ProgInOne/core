@@ -18,6 +18,7 @@ import type {
   KitExercise,
   KitRendererProps,
   WebLanguageKit,
+  WebRun,
 } from '../language/language.tsx';
 
 // The language of the package tests: the common choice types, plus `demo_code`, a code type of
@@ -175,8 +176,18 @@ function useTestRuntime(input: ItemRuntimeInput): ItemRuntime {
   };
 }
 
+export const TEST_CLIENT_RUN: WebRun = { kind: 'client', useItemRuntime: useTestRuntime };
+
 /** `TEST_LANGUAGE` with the browser running the code (`run.kind: 'client'`). */
 export const TEST_CLIENT_LANGUAGE: WebLanguageKit = {
   ...TEST_LANGUAGE,
-  run: { kind: 'client', useItemRuntime: useTestRuntime },
+  run: TEST_CLIENT_RUN,
+};
+
+/** Code types resolve to the browser run, everything else to the server (React + Next). */
+export const TEST_MIXED_LANGUAGE: WebLanguageKit = {
+  ...TEST_LANGUAGE,
+  run: {
+    resolve: (typeId) => (typeId === 'demo_code' ? TEST_CLIENT_RUN : { kind: 'server' }),
+  },
 };

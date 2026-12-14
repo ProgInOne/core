@@ -101,6 +101,7 @@ import {
 import { AppError } from '../http/errors.ts';
 import type { Clock } from '../clock.ts';
 import type { ContentAccess } from '../content/content-access.ts';
+import { runSourceFor, type RunSource } from '../language.ts';
 import { candidateOf, learnerContext } from './engine.ts';
 import { itemRows } from './practice-set-service.ts';
 import { kit, loadSpec } from './kit.ts';
@@ -196,21 +197,30 @@ export class AttemptService {
    * a `client` run source this is {@link submit}: the browser's run result comes in the request.
    */
   async submitGraded(request: AttemptRequest): Promise<SubmitAttemptResponse> {
-    const source = this.#content.language.runSource;
-    if (source.kind === 'client') return this.submit(request);
-    this.#rejectClientRun(request.runResult);
     const { learnerId } = learnerContext(this.#userDb);
     const found = findItem(this.#userDb.orm, learnerId, request.practiceSetItemId);
     const exercise = this.#content.repo.getExercise(request.exerciseId);
     // Anything off about the item is reported by submit(), before any code runs.
     if (found?.item.exerciseId !== request.exerciseId || !exercise) return this.submit(request);
-    const run = await this.#serverRun(exercise, request.answer);
+    const { spec } = loadSpec(this.#content.language.registry, exercise);
+    const source = this.#sourceOf(exercise, spec);
+    if (source.kind === 'client') return this.submit(request);
+    this.#rejectClientRun(source, request.runResult);
+    const run = await this.#serverRun(exercise, source, request.answer);
     return this.submit(request, run ?? undefined);
   }
 
+  /** The run source of one exercise type (`RunSources` resolves per type and spec). */
+  #sourceOf(exercise: ContentExercise, spec: unknown): RunSource {
+    return runSourceFor(this.#content.language.runSource, exercise.type, spec);
+  }
+
   /** The server's run for an exercise that needs one (`server` run source), else null. */
-  async #serverRun(exercise: ContentExercise, rawAnswer: unknown): Promise<unknown> {
-    const source = this.#content.language.runSource;
+  async #serverRun(
+    exercise: ContentExercise,
+    source: RunSource,
+    rawAnswer: unknown,
+  ): Promise<unknown> {
     if (source.kind !== 'server') return null;
     const registry = this.#content.language.registry;
     const { def, spec } = loadSpec(registry, exercise);
@@ -228,20 +238,17 @@ export class AttemptService {
   }
 
   /** `grading.runStatus` of a run (`client` run source only; server runs are not kept). */
-  #runStatus(run: unknown): string | null {
-    const source = this.#content.language.runSource;
+  #runStatus(source: RunSource, run: unknown): string | null {
     return source.kind === 'client' && run !== null ? source.statusOf(run) : null;
   }
 
   /** `run_result_json` of a run (`client` run source only, trimmed by the language). */
-  #storedRun(run: unknown): RunResultJson | null {
-    const source = this.#content.language.runSource;
+  #storedRun(source: RunSource, run: unknown): RunResultJson | null {
     return source.kind === 'client' && run !== null ? source.store(run) : null;
   }
 
   /** A `server` run source never takes a run result from the client. */
-  #rejectClientRun(runResult: unknown): void {
-    const source = this.#content.language.runSource;
+  #rejectClientRun(source: RunSource, runResult: unknown): void {
     if (source.kind === 'server' && runResult !== undefined) {
       throw new AppError('VALIDATION_RUN_RESULT_INVALID', 400, source.clientRunMessage);
     }
@@ -251,8 +258,12 @@ export class AttemptService {
    * The run to grade with: the server's own run (`server`), or the client's run result parsed as
    * untrusted input (`client`, only for specs graded from a run). Null when there is none.
    */
-  #runFor(requiresRun: boolean, clientRun: unknown, serverRun: unknown): unknown {
-    const source = this.#content.language.runSource;
+  #runFor(
+    source: RunSource,
+    requiresRun: boolean,
+    clientRun: unknown,
+    serverRun: unknown,
+  ): unknown {
     if (source.kind === 'server') return serverRun ?? null;
     if (!requiresRun || clientRun === undefined) return null;
     const parsed = source.parse(clientRun);
@@ -274,7 +285,6 @@ export class AttemptService {
    * exercise (see {@link submitGraded}); with a `client` run source it is unused.
    */
   submit(request: AttemptRequest, serverRun?: unknown): SubmitAttemptResponse {
-    this.#rejectClientRun(request.runResult);
     const now = this.#now();
     const orm = this.#userDb.orm;
     const repo = this.#content.repo;
@@ -314,7 +324,11 @@ export class AttemptService {
         details: { id: item.exerciseId },
       });
     }
-    const candidate = candidateOf(this.#content.language.registry, exercise);
+    const registry = this.#content.language.registry;
+    const { def, spec } = loadSpec(registry, exercise);
+    const source = this.#sourceOf(exercise, spec);
+    this.#rejectClientRun(source, request.runResult);
+    const candidate = candidateOf(registry, exercise);
     if (!candidate) {
       throw new AppError('EXERCISE_UNSUPPORTED', 500, '이 문제는 채점할 수 없습니다.', {
         details: { id: exercise.id },
@@ -322,10 +336,8 @@ export class AttemptService {
     }
 
     // 2. Grade with the server-side spec and the run (the client's run result is untrusted).
-    const registry = this.#content.language.registry;
-    const { def, spec } = loadSpec(registry, exercise);
     const answer = kit(() => registry.parseAnswer(exercise.type, request.answer));
-    const run = this.#runFor(def.requiresRun(spec), request.runResult, serverRun);
+    const run = this.#runFor(source, def.requiresRun(spec), request.runResult, serverRun);
     const grade = kit(() =>
       registry.gradeSubmission({
         typeId: exercise.type,
@@ -403,7 +415,7 @@ export class AttemptService {
         submittedAt: new Date(now),
         activeMs,
         misconceptionIds: grade.misconceptionIds,
-        grading: gradingOf(grade, this.#runStatus(run)),
+        grading: gradingOf(grade, this.#runStatus(source, run)),
         isReview: set.row.kind === 'review',
         engineApplied,
       });
@@ -411,7 +423,7 @@ export class AttemptService {
         attemptId,
         learnerId,
         answer,
-        runResult: this.#storedRun(run),
+        runResult: this.#storedRun(source, run),
         answerHash: createHash('sha256').update(JSON.stringify(answer)).digest('hex'),
       });
       if (plan) {
@@ -617,7 +629,6 @@ export class AttemptService {
    * task is a first hands-on try right after the explanation, not evidence of mastery.
    */
   async submitTry(exerciseId: string, request: TryAttemptRequest): Promise<TryAttemptResponse> {
-    this.#rejectClientRun(request.runResult);
     const repo = this.#content.repo;
     const exercise = repo.getExercise(exerciseId);
     if (!exercise) {
@@ -636,11 +647,14 @@ export class AttemptService {
     }
     const registry = this.#content.language.registry;
     const { def, spec } = loadSpec(registry, exercise);
+    const source = this.#sourceOf(exercise, spec);
+    this.#rejectClientRun(source, request.runResult);
     const answer = kit(() => registry.parseAnswer(exercise.type, request.answer));
     const run = this.#runFor(
+      source,
       def.requiresRun(spec),
       request.runResult,
-      await this.#serverRun(exercise, request.answer),
+      await this.#serverRun(exercise, source, request.answer),
     );
     const grade = kit(() =>
       registry.gradeSubmission({

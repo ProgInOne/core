@@ -158,8 +158,8 @@ Go 앱은 JavaScript 앱의 서버와 웹을 복사한 뒤 JavaScript 전용 부
 interface LanguageKit<Run, Plan> {
   /** 언어 저장소의 `createExerciseRegistry` 결과(D-096). */
   registry: ExerciseRegistry<Plan>;
-  /** 코드 문제의 실행 결과를 얻는 방식. */
-  runSource: RunSource<Run, Plan>;
+  /** 코드 문제의 실행 결과를 얻는 방식. 유형별로 고를 수도 있습니다. */
+  runSource: RunSources<Run, Plan>;
   /** 공통 3종(선택형) 밖의 유형에 대한 풀이·답안 보기. 모르는 유형은 `undefined`. */
   solutionView?: (typeId: string, spec: unknown) => SolutionView | undefined;
   answerView?: (typeId: string, spec: unknown, answer: unknown) => AnswerView | undefined;
@@ -176,6 +176,11 @@ type RunSource<Run, Plan> =
   // Go: 서버가 채점할 때 실행함(G-003). 결과는 저장하지 않음.
   | { kind: 'server'; runner?: CodeRunner<Plan, Run> };
 
+// 한 앱이 유형마다 다르게 실행할 때(React는 브라우저, Next.js는 서버).
+type RunSources<Run, Plan> =
+  | RunSource<Run, Plan>
+  | { resolve(typeId: string, spec: unknown): RunSource<Run, Plan> };
+
 interface CodeRunner<Plan, Run> {
   runPlan(plan: Plan): Promise<Run>;
 }
@@ -185,6 +190,7 @@ interface CodeRunner<Plan, Run> {
 - **실행 방식**: `POST /attempts`는 한 경로로 합칩니다(`submitGraded`).
   - `client`: 요청의 `runResult`를 레지스트리의 `parseRun`으로 검증해 채점하고, `store`로 줄여 저장합니다. 실행 계획 라우트(`POST /exercises/:id/run-plan`)를 엽니다.
   - `server`: 요청에 `runResult`가 있으면 400입니다. 실행이 필요한 문제면 `buildRunPlan` → `runner.runPlan` 결과로 채점하고, `runner`가 없으면 409 `EXERCISE_NOT_RUNNABLE`(`go-unavailable`)입니다. 실행 결과는 저장하지 않습니다.
+  - **유형별 실행**: 앱이 한 방식만 쓰면 `RunSource`를, 브라우저와 서버 실행을 섞으면 `{ resolve(typeId, spec) }`을 `runSource`에 둡니다. 서버는 검증한 전체 spec을, 웹은 공개 spec을 넘깁니다. 고른 값이 채점·저장·실행 계획 라우트에 모두 적용되고, resolver가 있으면 실행 계획 라우트를 열되 `server` 유형은 409입니다.
   - "직접 써 보기"(`POST /exercises/:id/try-attempts`, D-091)도 같은 방식으로 실행 결과를 얻습니다. 그래서 요청의 `runResult`는 선택 항목이 됩니다(`server`는 보내지 않음). 지금은 JavaScript만 콘텐츠가 있습니다.
 - **풀이 보기**: `solution-view.ts`의 선택형 3종(`mcq_single`, `mcq_multi`, `true_false`)은 공통으로 두고, 나머지 유형은 `solutionView`·`answerView`로 앱이 줍니다. 지금 Go 앱은 코드 유형의 풀이 보기가 비어 있어 "정답 보기"에 아무것도 나오지 않습니다. Go 전환 뒤 Go 저장소의 별도 PR에서 Go 유형의 풀이 보기를 넣습니다.
 - **코드 초안**: 서비스·라우트·저장 함수는 공통입니다. 어떤 문제와 예제가 초안을 갖는지만 `drafts`로 받습니다. JavaScript는 `implement_function`·`fix_bug`·`web_task`와 `lang`이 `js`·`html`·`web`인 예제, Go는 `implement_function`·`fix_bug`와 `lang: go` 예제입니다.
@@ -273,7 +279,7 @@ interface AppExtensions {
 | 앱 이름이 든 문구 | 머리글 로고 라벨, 서버에 연결할 수 없다는 대시보드 안내, 백업 폴더 안내 | `useAppIdentity().displayName` |
 | 언어 표기 | 코드 블록 강조 언어(`Markdown`, `parts`), 과정 목록 언어 이름, 참고 문서 이름("MDN 문서"/"참고 문서") | `WebLanguageKit.codeLanguage`, `texts` |
 | 문제 유형 | 유형 이름, 코드 유형, 본문 안 이해도 확인 유형, 렌더러가 코드를 직접 보여 주는 유형 | `WebLanguageKit.exercises` |
-| 실행 방식 | JavaScript `PracticeItem`의 실행 계획 → 러너 실행 → 결과 보내기, 웹 과제 미리보기, 튜터에 보내는 실행 결과 | `WebLanguageKit.run`(`client`일 때만 `useItemRuntime`) |
+| 실행 방식 | JavaScript `PracticeItem`의 실행 계획 → 러너 실행 → 결과 보내기, 웹 과제 미리보기, 튜터에 보내는 실행 결과 | `WebLanguageKit.run`(단일 값 또는 유형별 resolver, `client`일 때만 `useItemRuntime`) |
 | 언어별 문구·항목 | 레슨 단계 이름("직접 해 보기"/"예제 따라가기"), 해설 절 이름, 자동 완성·작업대 테마 설명, 단축키 항목, 설정 메뉴 항목 | `texts`, 확장 지점 |
 
 `practice`는 개념·복습·평가·튜터가 모두 가져오는 허브입니다(유형 이름, `Markdown`, 채점 결과 표시).
@@ -290,7 +296,7 @@ interface AppExtensions {
 정해야 할 동작 차이는 두 가지입니다.
 
 - **코드 문제의 확신도**: JavaScript는 테스트로 채점하는 코드 문제에서 첫 제출에만 확신도를 묻고, Go는 매번 묻습니다. JavaScript의 규칙(코드 유형은 첫 제출만)을 공통으로 씁니다. 다시 제출할 때마다 묻는 것은 같은 문제를 고쳐 가는 중이라 의미가 약하기 때문입니다. Go에는 동작 변경입니다.
-- **실패 안내 문구**: "실행 환경 문제로 이번 제출은 기록하지 않았어요"(JavaScript)와 "이번 제출은 기록하지 않았어요"(Go)는 실행 방식에서 갈립니다. `run.kind`가 `client`일 때만 "실행 환경" 문구를 씁니다.
+- **실패 안내 문구**: "실행 환경 문제로 이번 제출은 기록하지 않았어요"(JavaScript)와 "이번 제출은 기록하지 않았어요"(Go)는 실행 방식에서 갈립니다. 그 문제의 `run.kind`가 `client`일 때만 "실행 환경" 문구를 씁니다(유형별 resolver면 문제마다 다름).
 
 "작성형" 배지(`view.writing`)는 공통 API 값이라 공통으로 둡니다. Go 콘텐츠에는 아직 없습니다.
 
@@ -360,10 +366,12 @@ interface WebLanguageKit {
     /** 앱이 옛 형식으로 저장한 초안(가장 오래된 후보). */
     loadLegacyDraft?(key: { setId: string; itemId: string }): DraftSnapshot | null;
   };
-  /** 코드 문제의 실행 방식. 서버 `RunSource`와 같은 값이어야 합니다. */
-  run:
-    | { kind: 'client'; useItemRuntime: (item: ItemRuntimeInput) => ItemRuntime }
-    | { kind: 'server' };
+  /** 코드 문제의 실행 방식. 서버 `RunSources`와 같은 값(또는 유형별 resolver)이어야 합니다. */
+  run: WebRunSources;
+  // type WebRun =
+  //   | { kind: 'client'; useItemRuntime: (item: ItemRuntimeInput) => ItemRuntime }
+  //   | { kind: 'server' };
+  // type WebRunSources = WebRun | { resolve(typeId: string, spec: unknown): WebRun };
   /** 코드 문제의 배치(JavaScript 작업대 나누기). 없으면 한 열. */
   CodeItemLayout?: ComponentType<{ typeId: string; problem: ReactNode; work: ReactNode }>;
   /** 레슨 MDX의 언어별 컴포넌트(`RunnableExample`, `TryIt`, `MdnLink`). */

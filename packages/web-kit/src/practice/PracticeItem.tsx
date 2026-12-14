@@ -41,12 +41,13 @@ import { useActiveTime } from './hooks.ts';
 import { tutorCodeFiles } from './tutor-code.ts';
 import { Markdown } from './Markdown.tsx';
 import {
+  runOf,
   useTypeLabel,
   useWebLanguage,
   type ItemRuntime,
   type ItemRuntimeInput,
   type KitExercise,
-  type WebLanguageKit,
+  type WebRun,
 } from '../language/language.tsx';
 import {
   ExerciseCode,
@@ -138,7 +139,7 @@ export function PracticeItem(props: PracticeItemProps) {
 }
 
 /** A failure to show under the item; the runner's own failures only happen with `client` runs. */
-function errorText(e: unknown, run: WebLanguageKit['run']['kind']): string {
+function errorText(e: unknown, run: WebRun['kind']): string {
   if (e instanceof ApiRequestError) return e.message;
   return run === 'client'
     ? '실행 환경을 준비하지 못했어요. 잠시 후 다시 시도해 주세요.'
@@ -155,10 +156,10 @@ const NO_RUNTIME: ItemRuntime = {
 };
 
 /**
- * The language's runner state of one item. The run kind never changes while the app runs, so
- * the hook is called on every render or never.
+ * The language's runner state of one item. The run kind is fixed for an item (the session keys
+ * `PracticeItem` by item id), so the hook is called on every render or never.
  */
-function useItemRuntime(run: WebLanguageKit['run'], input: ItemRuntimeInput): ItemRuntime {
+function useItemRuntime(run: WebRun, input: ItemRuntimeInput): ItemRuntime {
   return run.kind === 'client' ? run.useItemRuntime(input) : NO_RUNTIME;
 }
 
@@ -189,6 +190,7 @@ function ItemWorkspace({
 }) {
   const { kit } = useWebLanguage();
   const { exercises } = kit;
+  const run = runOf(kit.run, view.type, view.publicSpec);
   const typeLabel = useTypeLabel();
   const promptId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -196,7 +198,7 @@ function ItemWorkspace({
   // The tutor sees the code of a code exercise; with `client` runs also the last run, and a
   // failed run is the reason a submission was not recorded.
   const tutorSeesCode = isCode;
-  const notRecordedReason = kit.run.kind === 'client' ? '실행 환경 문제로 ' : '';
+  const notRecordedReason = run.kind === 'client' ? '실행 환경 문제로 ' : '';
   const draftTarget = { kind: 'exercise', exerciseId: view.id } as const;
   // The newest draft written in this item: browser, server, or one in the app's older format. A
   // review of the same exercise in another item starts from the starter code.
@@ -231,14 +233,14 @@ function ItemWorkspace({
   const settings = useSettings().data ?? SETTINGS_DEFAULTS;
 
   const graded = result !== null || submitted !== null;
-  const runtime = useItemRuntime(kit.run, {
+  const runtime = useItemRuntime(run, {
     view,
     exercise,
     answer,
     graded,
     submitting,
     onError: (e) => {
-      setError(errorText(e, kit.run.kind));
+      setError(errorText(e, run.kind));
     },
     clearError: () => {
       setError(null);
@@ -252,7 +254,7 @@ function ItemWorkspace({
   });
   const tutorCode = () => {
     if (!tutorSeesCode) return null;
-    return kit.run.kind === 'client'
+    return run.kind === 'client'
       ? work.current.runtime.tutor.code()
       : tutorCodeFiles(exercises.draftFiles(work.current.answer));
   };
@@ -343,7 +345,7 @@ function ItemWorkspace({
       onAnswered(res);
       runtime.afterGraded?.();
     } catch (e) {
-      setError(errorText(e, kit.run.kind));
+      setError(errorText(e, run.kind));
     } finally {
       setSubmitting(false);
     }
@@ -363,7 +365,7 @@ function ItemWorkspace({
       const res = await openHint(view.id, item.id);
       setHints((h) => [...h, { level: res.level, text: res.text }]);
     } catch (e) {
-      setError(errorText(e, kit.run.kind));
+      setError(errorText(e, run.kind));
     } finally {
       setHintPending(false);
     }
@@ -384,7 +386,7 @@ function ItemWorkspace({
     try {
       setSolution(await viewSolution(view.id, item.id));
     } catch (e) {
-      setError(errorText(e, kit.run.kind));
+      setError(errorText(e, run.kind));
     }
   };
 
