@@ -4,6 +4,8 @@ import { resolveVariantGroupKey } from '../exercise.ts';
 import { attempt, exercise, Learner, T0 } from '../test/fixtures.ts';
 import type { AttemptBreakdown } from './apply.ts';
 import { computeEvidence, observationOf } from './evidence.ts';
+import { conceptCredits, evaluatePassRule, lessonPassRule } from '../practice/pass-rule.ts';
+import { qualifyingFacts } from './stage.ts';
 import { updateScore } from './update.ts';
 import type { EvidenceFact } from '../types.ts';
 import { DAY_MS } from '../util/time.ts';
@@ -197,6 +199,78 @@ describe('W_rep (variant group repetition)', () => {
   });
 });
 
+describe('retry correct weight (attemptInItem ≥ 2)', () => {
+  const withRetry = (retryCorrectWeight: number) => ({
+    ...config,
+    mastery: { ...config.mastery, retryCorrectWeight },
+  });
+  const evidenceOf = (at: Parameters<typeof attempt>[0], cfg = config) =>
+    computeEvidence(cfg, {
+      attempt: attempt(at),
+      exercise: exercise(),
+      tag: primary,
+      history: [],
+      now: T0,
+    });
+
+  it('scales only the weight of a correct retry by 0.7', () => {
+    const second = evidenceOf({ attemptInItem: 2 });
+    expect(second.factors.retry).toEqual({ value: 0.7, why: 'retry 2' });
+    const baseline = evidenceOf({ attemptInItem: 2 }, withRetry(1));
+    expect(second.weight).toBeCloseTo(baseline.weight * 0.7);
+    expect(evidenceOf({ attemptInItem: 3 }).factors.retry.value).toBe(0.7);
+    // W_try itself is unchanged: the try factor keeps its own table value.
+    expect(second.factors.try.value).toBe(0.7);
+  });
+
+  it('keeps credit, the pass rule and gate qualification unchanged', () => {
+    const second = evidenceOf({ attemptInItem: 2 });
+    const baseline = evidenceOf({ attemptInItem: 2 }, withRetry(1));
+    expect(second.credit).toBe(baseline.credit);
+    expect(second.credit).toBeCloseTo(
+      second.factors.hint.value * second.factors.confidence.value * second.factors.try.value,
+    );
+    // The same attempt qualifies the same way for the gates under both coefficients.
+    for (const cfg of [config, withRetry(1)]) {
+      expect(
+        qualifyingFacts(cfg, [fact({ credit: second.credit, unassisted: false })]),
+      ).toHaveLength(1);
+    }
+
+    // A retried correct item's credited correctness stays o × W_hint × W_try (1 × 1 × 0.7).
+    const item = {
+      status: 'answered' as const,
+      type: 'mcq_single',
+      difficulty: 2,
+      finalAttempt: {
+        o: 1,
+        hintLevelMax: 0 as const,
+        solutionViewed: false,
+        tutorAssisted: false,
+        attemptInItem: 2,
+      },
+      firstAttemptCorrect: false,
+      primaryConceptIds: ['c.main'],
+    };
+    const rule = lessonPassRule(config, 'standard');
+    expect(conceptCredits(config, rule, [item], ['c.main'])[0]?.credit).toBe(0.7);
+    expect(conceptCredits(withRetry(0.7), rule, [item], ['c.main'])[0]?.credit).toBe(0.7);
+    const passInput = { items: [item], introducedConceptIds: ['c.main'] };
+    expect(evaluatePassRule(config, rule, passInput)).toEqual(
+      evaluatePassRule(withRetry(0.7), rule, passInput),
+    );
+  });
+
+  it('leaves a first-attempt correct and any wrong answer alone', () => {
+    expect(evidenceOf({}).factors.retry.value).toBe(1);
+    expect(evidenceOf({}).weight).toBe(evidenceOf({}, withRetry(1)).weight);
+    const wrong = { attemptInItem: 2, outcome: 'incorrect' as const, score: 0 };
+    expect(evidenceOf(wrong).factors.retry.value).toBe(1);
+    expect(evidenceOf(wrong).weight).toBe(evidenceOf(wrong, withRetry(1)).weight);
+    // Same for an incorrect retry on a secondary concept.
+  });
+});
+
 describe('updateScore', () => {
   it('caps the step at STEP_MAX and stays in 0–100', () => {
     expect(updateScore(config, 50, 1, 10)).toEqual({ step: 0.5, score: 75 });
@@ -220,9 +294,9 @@ describe('worked example in learning-engine.md (js.fn.arrow-this)', () => {
       [exercise({ difficulty: 1, type: 'mcq_single', category: 'recognition' }), {}, 0.42, 10.5],
       [exercise({ difficulty: 2 }), { confidence: 'unsure' }, 0.68, 25.7],
       [l3, { outcome: 'incorrect', score: 0 }, 1.2, 18.0],
-      [l3, { attemptInItem: 2, hintLevelMax: 1, confidence: 'unsure' }, 0.476, 27.8],
-      [exercise({ difficulty: 3, type: 'fix_bug', category: 'production' }), {}, 1.3, 51.3],
-      [side, {}, 0.32, 55.2],
+      [l3, { attemptInItem: 2, hintLevelMax: 1, confidence: 'unsure' }, 0.3332, 24.8],
+      [exercise({ difficulty: 3, type: 'fix_bug', category: 'production' }), {}, 1.3, 49.3],
+      [side, {}, 0.32, 53.3],
     ];
     for (const [ex, at, weight, score] of steps) {
       const effects = learner.answer(ex, at);
