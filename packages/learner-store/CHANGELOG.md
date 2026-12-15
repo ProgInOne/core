@@ -1,5 +1,14 @@
 # @proginone/learner-store
 
+## 0.15.0
+
+### Patch Changes
+
+- Updated dependencies [41a7c90]
+  - @proginone/learning-engine@0.15.0
+  - @proginone/ai@0.15.0
+  - @proginone/shared@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes
