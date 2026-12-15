@@ -4,7 +4,7 @@ import type { ExerciseCategory, ExerciseOrigin, FsrsPort, Importance } from './t
  * Version of the formulas and coefficients. Bump it (and record it in CHANGELOG.md) whenever a
  * coefficient or rule changes; every stored result carries the version that computed it.
  */
-export const ENGINE_VERSION = '1.4.0';
+export const ENGINE_VERSION = '1.5.0';
 
 /** Weights for the correct (`o ≥ 0.5`) and incorrect branch of a factor. */
 export interface BranchWeights {
@@ -24,6 +24,12 @@ export interface EngineConfig {
     readonly difficultyWeight: readonly [number, number, number, number, number];
     /** Index = attempt in item − 1; the last entry applies to every later attempt. */
     readonly tryWeight: readonly BranchWeights[];
+    /**
+     * Extra multiplier on the mastery weight `w` of a correct answer after the first attempt in
+     * the item (`attemptInItem ≥ 2`: re-solving a set item, retrying an InlineExercise). It is
+     * not part of `W_try`, so `credit` and the set pass rule and gates stay as they are.
+     */
+    readonly retryCorrectWeight: number;
     /** Index = hint level 0…3. */
     readonly hintWeight: readonly [BranchWeights, BranchWeights, BranchWeights, BranchWeights];
     readonly solutionViewedWeight: BranchWeights;
@@ -245,6 +251,7 @@ export const defaultEngineConfig: EngineConfig = {
       { correct: 0.7, incorrect: 0.6 },
       { correct: 0.5, incorrect: 0.4 },
     ],
+    retryCorrectWeight: 0.7,
     hintWeight: [
       { correct: 1.0, incorrect: 1.0 },
       { correct: 0.8, incorrect: 1.0 },

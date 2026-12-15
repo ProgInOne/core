@@ -13,6 +13,7 @@ export type FactorKey =
   | 'type'
   | 'difficulty'
   | 'try'
+  | 'retry'
   | 'hint'
   | 'confidence'
   | 'time'
@@ -122,8 +123,9 @@ export function countRecentGroupCorrect(
 
 /**
  * Evidence weight `w` an attempt gives one tagged concept:
- * `W_concept × W_type × W_diff × W_try × W_hint × W_conf × W_time × W_rep × W_ctx`
- * (× the secondary-concept penalty for wrong answers).
+ * `W_concept × W_type × W_diff × W_try × W_retry × W_hint × W_conf × W_time × W_rep × W_ctx`
+ * (× the secondary-concept penalty for wrong answers). `W_retry` scales a correct retry's weight
+ * only; `credit` stays `W_hint × W_conf × W_try`.
  */
 export function computeEvidence(
   config: EngineConfig,
@@ -152,6 +154,11 @@ export function computeEvidence(
   };
   const tryW = tryWeights(config, attempt.attemptInItem);
   const tryF: Factor = { value: pick(tryW, correct), why: `attempt ${attempt.attemptInItem}` };
+  // A correct retry strengthens mastery less, but its credit (W_try) is unchanged.
+  const retryF: Factor =
+    correct && attempt.attemptInItem >= 2
+      ? { value: m.retryCorrectWeight, why: `retry ${attempt.attemptInItem}` }
+      : { value: 1, why: 'not retry' };
   const hint = hintFactor(config, attempt, correct);
   const confidenceKey = attempt.confidence ?? 'none';
   const confidence: Factor = {
@@ -199,6 +206,7 @@ export function computeEvidence(
     type,
     difficulty,
     try: tryF,
+    retry: retryF,
     hint,
     confidence,
     time,
