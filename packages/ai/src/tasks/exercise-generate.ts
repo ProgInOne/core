@@ -72,6 +72,27 @@ export const exerciseGenerateInputSchema = z.object({
 });
 export type ExerciseGenerateInput = z.infer<typeof exerciseGenerateInputSchema>;
 
+const rubricScore = z.int().min(0).max(3);
+
+/** Difficulty rubric (content-and-exercises.md#난이도-루브릭): four 0–3 scores. */
+export const rubricSchema = z.object({
+  concepts: rubricScore,
+  reasoning: rubricScore,
+  implementation: rubricScore,
+  trap: rubricScore,
+});
+export type Rubric = z.infer<typeof rubricSchema>;
+
+/** Difficulty level (1–5) a rubric total implies: 0–2→L1, 3–4→L2, 5–6→L3, 7–9→L4, 10+→L5. */
+export function rubricLevel(rubric: Rubric): number {
+  const sum = rubric.concepts + rubric.reasoning + rubric.implementation + rubric.trap;
+  if (sum <= 2) return 1;
+  if (sum <= 4) return 2;
+  if (sum <= 6) return 3;
+  if (sum <= 9) return 4;
+  return 5;
+}
+
 export const generatedExerciseSchema = z.object({
   type: z.enum(RUNTIME_GENERATED_EXERCISE_TYPES),
   difficulty: z.int().min(1).max(5),
@@ -92,6 +113,8 @@ export const generatedExerciseSchema = z.object({
   explanation: z.string().min(1).max(3000),
   targetsMisconceptionIds: z.array(z.string().max(200)).max(5).default([]),
   authoringNotes: z.string().max(500).default(''),
+  /** The author's difficulty rubric scores (0–3 each). */
+  rubric: rubricSchema,
 });
 export type GeneratedExercise = z.infer<typeof generatedExerciseSchema>;
 
@@ -142,6 +165,7 @@ function exerciseGenerateJsonSchema(input: ExerciseGenerateInput): Record<string
             'explanation',
             'targetsMisconceptionIds',
             'authoringNotes',
+            'rubric',
           ],
           properties: {
             type: { type: 'string', enum: [input.exerciseType] },
@@ -176,6 +200,17 @@ function exerciseGenerateJsonSchema(input: ExerciseGenerateInput): Record<string
               items: { type: 'string' },
             },
             authoringNotes: { type: 'string', maxLength: 500 },
+            rubric: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['concepts', 'reasoning', 'implementation', 'trap'],
+              properties: {
+                concepts: { type: 'integer', minimum: 0, maximum: 3 },
+                reasoning: { type: 'integer', minimum: 0, maximum: 3 },
+                implementation: { type: 'integer', minimum: 0, maximum: 3 },
+                trap: { type: 'integer', minimum: 0, maximum: 3 },
+              },
+            },
           },
         },
       },
@@ -196,6 +231,8 @@ const INSTRUCTIONS = `[현재 작업: 문제 생성]
 - 개념 설명에 없는 내용을 사실처럼 지어내지 않는다. <concept_brief>에 없는 개념 ID를 쓰지 않는다.
 - 힌트는 정확히 3개이고 점점 더 구체적으로 쓴다. 마지막 힌트도 정답 코드를 그대로 주지 않는다.
 - 해설은 정답인 이유와 흔한 오해를 간단히 설명한다(3000자 이내).
+- rubric에는 필요한 개념 수·추론 단계·구현량·함정 네 항목을 0~3점으로 적는다. 합계 구간이 difficulty와
+  두 단계 이상 어긋나면 다시 만든다.
 - <avoid>의 문제와 같은 문장·같은 정답 구조를 반복하지 않는다.
 - 모르는 것이면 만들지 말고 count보다 적게 내도 된다. 응답은 JSON만 한다.`;
 
@@ -406,6 +443,13 @@ export const exerciseGenerate = defineTask<ExerciseGenerateInput, GeneratedExerc
         issues.push({
           rule: 'type',
           message: `${String(i + 1)}번 문제의 유형이 요청(${input.exerciseType})과 다릅니다: ${ex.type}`,
+        });
+      }
+      const level = rubricLevel(ex.rubric);
+      if (Math.abs(level - ex.difficulty) >= 2) {
+        issues.push({
+          rule: 'difficulty',
+          message: `${String(i + 1)}번 문제의 루브릭 난이도 L${String(level)}가 선언한 L${String(ex.difficulty)}와 두 단계 이상 다릅니다.`,
         });
       }
       const unknown = ex.conceptIds.filter((c) => !input.conceptIds.includes(c.id));

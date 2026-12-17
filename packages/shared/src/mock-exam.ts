@@ -153,6 +153,8 @@ export const mockExamItemViewSchema = z.object({
   id: z.string(),
   position: z.int().nonnegative(),
   status: z.enum(MOCK_EXAM_ITEM_STATUSES),
+  /** The critique (`exercise.critique`) was skipped because usage was 80% or more. */
+  reviewSkipped: z.boolean(),
   exercise: exerciseViewSchema,
 });
 export type MockExamItemView = z.infer<typeof mockExamItemViewSchema>;
@@ -168,6 +170,8 @@ export const mockExamResultItemSchema = z.object({
   feedback: z.array(z.string()),
   explanation: z.string(),
   solution: solutionViewSchema,
+  /** The critique (`exercise.critique`) was skipped because usage was 80% or more. */
+  reviewSkipped: z.boolean(),
   exercise: exerciseViewSchema,
 });
 export type MockExamResultItem = z.infer<typeof mockExamResultItemSchema>;
