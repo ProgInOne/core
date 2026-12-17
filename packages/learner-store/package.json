@@ -124,6 +124,11 @@
       "source": "./src/tutor.ts",
       "types": "./dist/tutor.d.ts",
       "default": "./dist/tutor.js"
+    },
+    "./mock-exams": {
+      "source": "./src/mock-exams.ts",
+      "types": "./dist/mock-exams.d.ts",
+      "default": "./dist/mock-exams.js"
     }
   },
   "scripts": {
