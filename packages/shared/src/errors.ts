@@ -67,6 +67,14 @@ export const ERROR_CODES = [
   'PRACTICE_KIND_MISMATCH',
   /** `POST /attempts/:id/explanation` on a correct attempt (nothing to explain). */
   'ATTEMPT_CORRECT',
+  /** `POST /mock-exams`: the AI or usage gate blocks creation (`details.reason`). */
+  'MOCK_EXAM_NOT_AVAILABLE',
+  /** `POST /mock-exams/:id/start`: the exam is still generating or failed. */
+  'MOCK_EXAM_NOT_READY',
+  /** The exam has ended or its deadline passed (attempt or start after the end). */
+  'MOCK_EXAM_CLOSED',
+  /** `POST /mock-exams/:id/verifications` while no verification handshake is waiting. */
+  'MOCK_EXAM_NOT_VERIFYING',
   'BACKUP_FAILED',
   'BACKUP_NOT_FOUND',
   'RESTORE_FAILED',

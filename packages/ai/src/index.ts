@@ -75,6 +75,28 @@ export {
   type MisconceptionProposeOutput,
   type VerifiedProposal,
 } from './tasks/misconception-propose.ts';
+export {
+  exerciseGenerate,
+  exerciseGenerateInputSchema,
+  generatedExercisesOutputSchema,
+  rubricSchema,
+  rubricLevel,
+  TYPE_AUTHORING_GUIDES,
+  type Rubric,
+  type ExerciseGenerateInput,
+  type GeneratedExercise,
+  type GeneratedExercisesOutput,
+} from './tasks/exercise-generate.ts';
+export {
+  exerciseCritique,
+  exerciseCritiqueInputSchema,
+  exerciseCritiqueOutputSchema,
+  EXERCISE_CRITIQUE_JSON_SCHEMA,
+  CRITIQUE_VERDICTS,
+  CRITIQUE_ISSUE_KINDS,
+  type ExerciseCritiqueInput,
+  type ExerciseCritiqueOutput,
+} from './tasks/exercise-critique.ts';
 export { parseJsonOutput } from './tasks/json-output.ts';
 export { TASKS, type TaskName } from './tasks/catalog.ts';
 export {
