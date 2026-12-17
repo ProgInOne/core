@@ -380,12 +380,15 @@ export class MockExamService {
       });
     };
     updateGenerationJob(orm, learnerId, jobId, { status: 'generating' });
+    const abandoned = () => getMockExam(orm, learnerId, examId)?.status === 'abandoned';
     try {
       for (const batch of plan) {
+        if (abandoned()) return;
         const gate = await this.#usageGate();
         if (gate.stop) throw new JobFailed(gate.stop);
         const skipCritique = gate.skipCritique;
         const first = await this.#runBatch(learnerId, exam, jobId, batch, skipCritique, progress);
+        if (abandoned()) return;
         produced += first.produced;
         accepted += first.accepted.length;
         acceptedIds.push(...first.accepted);
@@ -408,6 +411,7 @@ export class MockExamService {
             g.skipCritique,
             progress,
           );
+          if (abandoned()) return;
           produced += again.produced;
           accepted += again.accepted.length;
           acceptedIds.push(...again.accepted);
