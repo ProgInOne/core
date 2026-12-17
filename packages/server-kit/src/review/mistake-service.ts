@@ -9,6 +9,7 @@ import {
   type SolutionView,
 } from '@proginone/shared';
 import type { ContentExercise, ContentRepository } from '../content/repository.ts';
+import { learnerExercise, learnerExercises } from '../content/generated.ts';
 import type { UserDb } from '@proginone/learner-store/connection';
 import { excludedExerciseIds } from '@proginone/learner-store/exercise-records';
 import {
@@ -28,7 +29,8 @@ import { answerView, solutionView } from '../practice/solution-view.ts';
 const DETAIL_ATTEMPTS = 10;
 
 const isWrong = (a: GradedAttemptRow) => a.outcome === 'incorrect' || a.outcome === 'partial';
-const contextOf = (a: GradedAttemptRow): AttemptContext => a.setKind ?? 'inline';
+const contextOf = (a: GradedAttemptRow): AttemptContext =>
+  a.mockExamId !== null ? 'mock_exam' : (a.setKind ?? 'inline');
 /**
  * An attempt of an assessment that has not finished: its result was never shown, so it neither
  * opens nor resolves a note (learning-engine.md#단원-평가-세트).
@@ -131,7 +133,7 @@ export class MistakeService {
     }
     const [note] = this.#views(repo, learnerId, [facts]);
     if (!note) throw new Error('note view missing');
-    const exercise = repo.getExercise(exerciseId);
+    const exercise = learnerExercise(this.#content, orm, learnerId, exerciseId);
     let spec: unknown = null;
     let code: string | null = exercise?.code ?? null;
     if (exercise) {
@@ -204,7 +206,12 @@ export class MistakeService {
 
   #views(repo: ContentRepository, learnerId: string, facts: readonly NoteFacts[]): MistakeNote[] {
     const exercises = new Map(
-      repo.getExercises(facts.map((f) => f.exerciseId)).map((e) => [e.id, e]),
+      learnerExercises(
+        this.#content,
+        this.#userDb.orm,
+        learnerId,
+        facts.map((f) => f.exerciseId),
+      ).map((e) => [e.id, e]),
     );
     const primary = (e: ContentExercise | undefined) =>
       e?.concepts.find((c) => c.isPrimary)?.conceptId ?? e?.concepts[0]?.conceptId ?? null;

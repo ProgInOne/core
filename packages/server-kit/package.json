@@ -218,6 +218,11 @@
       "source": "./src/test-clock.ts",
       "types": "./dist/test-clock.d.ts",
       "default": "./dist/test-clock.js"
+    },
+    "./mock-exam": {
+      "source": "./src/mock-exam/service.ts",
+      "types": "./dist/mock-exam/service.d.ts",
+      "default": "./dist/mock-exam/service.js"
     }
   },
   "scripts": {

@@ -26,6 +26,8 @@ import { getLessonProgress, upsertLessonProgress } from '@proginone/learner-stor
 import { AppError } from '../http/errors.ts';
 import type { Clock } from '../clock.ts';
 import type { ContentAccess } from '../content/content-access.ts';
+import { learnerExercises } from '../content/generated.ts';
+import { mockExamInProgressForExercise } from '@proginone/learner-store/mock-exams';
 import type { ReviewService } from '../review/review-service.ts';
 import type { WeaknessService } from './weakness.ts';
 import { candidateOf, learnerContext, passRuleOverrides } from './engine.ts';
@@ -94,10 +96,11 @@ export class PracticeSetService {
    * reported ones and types this version cannot grade.
    */
   #createExtraSet(exerciseIds: readonly string[]): PracticeSetView {
-    const repo = this.#content.repo;
     const orm = this.#userDb.orm;
     const { learnerId } = learnerContext(this.#userDb);
-    const found = new Map(repo.getExercises(exerciseIds).map((e) => [e.id, e]));
+    const found = new Map(
+      learnerExercises(this.#content, orm, learnerId, exerciseIds).map((e) => [e.id, e]),
+    );
     const missing = exerciseIds.filter((id) => !found.has(id));
     if (missing.length > 0) {
       throw new AppError('NOT_FOUND', 404, '문제를 찾을 수 없습니다.', {
@@ -105,7 +108,10 @@ export class PracticeSetService {
       });
     }
     const locked = exerciseIds.filter(
-      (id) => found.get(id)?.usage === 'assessment' || inActiveAssessment(orm, learnerId, id),
+      (id) =>
+        found.get(id)?.usage === 'assessment' ||
+        inActiveAssessment(orm, learnerId, id) ||
+        mockExamInProgressForExercise(orm, learnerId, id) !== null,
     );
     if (locked.length > 0) {
       throw new AppError(

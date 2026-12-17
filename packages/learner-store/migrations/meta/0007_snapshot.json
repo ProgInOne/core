@@ -210,26 +210,17 @@
       "indexes": {
         "ai_calls_learner_created": {
           "name": "ai_calls_learner_created",
-          "columns": [
-            "learner_id",
-            "created_at"
-          ],
+          "columns": ["learner_id", "created_at"],
           "isUnique": false
         },
         "ai_calls_task_status": {
           "name": "ai_calls_task_status",
-          "columns": [
-            "task_name",
-            "status"
-          ],
+          "columns": ["task_name", "status"],
           "isUnique": false
         },
         "ai_calls_subject": {
           "name": "ai_calls_subject",
-          "columns": [
-            "subject_type",
-            "subject_id"
-          ],
+          "columns": ["subject_type", "subject_id"],
           "isUnique": false
         }
       },
@@ -238,12 +229,8 @@
           "name": "ai_calls_learner_id_learners_id_fk",
           "tableFrom": "ai_calls",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -471,44 +458,27 @@
       "indexes": {
         "attempts_learner_submitted": {
           "name": "attempts_learner_submitted",
-          "columns": [
-            "learner_id",
-            "submitted_at"
-          ],
+          "columns": ["learner_id", "submitted_at"],
           "isUnique": false
         },
         "attempts_learner_exercise_submitted": {
           "name": "attempts_learner_exercise_submitted",
-          "columns": [
-            "learner_id",
-            "exercise_id",
-            "submitted_at"
-          ],
+          "columns": ["learner_id", "exercise_id", "submitted_at"],
           "isUnique": false
         },
         "attempts_item": {
           "name": "attempts_item",
-          "columns": [
-            "practice_set_item_id"
-          ],
+          "columns": ["practice_set_item_id"],
           "isUnique": false
         },
         "attempts_learner_outcome_submitted": {
           "name": "attempts_learner_outcome_submitted",
-          "columns": [
-            "learner_id",
-            "outcome",
-            "submitted_at"
-          ],
+          "columns": ["learner_id", "outcome", "submitted_at"],
           "isUnique": false
         },
         "attempts_learner_group_submitted": {
           "name": "attempts_learner_group_submitted",
-          "columns": [
-            "learner_id",
-            "variant_group_key",
-            "submitted_at"
-          ],
+          "columns": ["learner_id", "variant_group_key", "submitted_at"],
           "isUnique": false
         }
       },
@@ -517,12 +487,8 @@
           "name": "attempts_learner_id_learners_id_fk",
           "tableFrom": "attempts",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -530,12 +496,8 @@
           "name": "attempts_practice_set_item_id_practice_set_items_id_fk",
           "tableFrom": "attempts",
           "tableTo": "practice_set_items",
-          "columnsFrom": [
-            "practice_set_item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["practice_set_item_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -641,23 +603,15 @@
           "name": "code_drafts_learner_id_learners_id_fk",
           "tableFrom": "code_drafts",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "code_drafts_learner_id_kind_ref_id_pk": {
-          "columns": [
-            "learner_id",
-            "kind",
-            "ref_id"
-          ],
+          "columns": ["learner_id", "kind", "ref_id"],
           "name": "code_drafts_learner_id_kind_ref_id_pk"
         }
       },
@@ -770,18 +724,12 @@
       "indexes": {
         "concept_mastery_learner_stage": {
           "name": "concept_mastery_learner_stage",
-          "columns": [
-            "learner_id",
-            "stage"
-          ],
+          "columns": ["learner_id", "stage"],
           "isUnique": false
         },
         "concept_mastery_learner_score": {
           "name": "concept_mastery_learner_score",
-          "columns": [
-            "learner_id",
-            "score"
-          ],
+          "columns": ["learner_id", "score"],
           "isUnique": false
         }
       },
@@ -790,22 +738,15 @@
           "name": "concept_mastery_learner_id_learners_id_fk",
           "tableFrom": "concept_mastery",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "concept_mastery_learner_id_concept_id_pk": {
-          "columns": [
-            "learner_id",
-            "concept_id"
-          ],
+          "columns": ["learner_id", "concept_id"],
           "name": "concept_mastery_learner_id_concept_id_pk"
         }
       },
@@ -926,11 +867,7 @@
       "indexes": {
         "concept_memory_learner_suspended_due": {
           "name": "concept_memory_learner_suspended_due",
-          "columns": [
-            "learner_id",
-            "suspended",
-            "due_at"
-          ],
+          "columns": ["learner_id", "suspended", "due_at"],
           "isUnique": false
         }
       },
@@ -939,22 +876,15 @@
           "name": "concept_memory_learner_id_learners_id_fk",
           "tableFrom": "concept_memory",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "concept_memory_learner_id_concept_id_pk": {
-          "columns": [
-            "learner_id",
-            "concept_id"
-          ],
+          "columns": ["learner_id", "concept_id"],
           "name": "concept_memory_learner_id_concept_id_pk"
         }
       },
@@ -1046,22 +976,15 @@
           "name": "daily_activity_learner_id_learners_id_fk",
           "tableFrom": "daily_activity",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "daily_activity_learner_id_date_pk": {
-          "columns": [
-            "learner_id",
-            "date"
-          ],
+          "columns": ["learner_id", "date"],
           "name": "daily_activity_learner_id_date_pk"
         }
       },
@@ -1153,10 +1076,7 @@
       "indexes": {
         "exercise_reports_learner_exercise": {
           "name": "exercise_reports_learner_exercise",
-          "columns": [
-            "learner_id",
-            "exercise_id"
-          ],
+          "columns": ["learner_id", "exercise_id"],
           "isUnique": false
         }
       },
@@ -1165,12 +1085,8 @@
           "name": "exercise_reports_learner_id_learners_id_fk",
           "tableFrom": "exercise_reports",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1281,9 +1197,7 @@
       "indexes": {
         "generated_exercise_concepts_concept": {
           "name": "generated_exercise_concepts_concept",
-          "columns": [
-            "concept_id"
-          ],
+          "columns": ["concept_id"],
           "isUnique": false
         }
       },
@@ -1292,22 +1206,15 @@
           "name": "generated_exercise_concepts_exercise_id_generated_exercises_id_fk",
           "tableFrom": "generated_exercise_concepts",
           "tableTo": "generated_exercises",
-          "columnsFrom": [
-            "exercise_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["exercise_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "generated_exercise_concepts_exercise_id_concept_id_pk": {
-          "columns": [
-            "exercise_id",
-            "concept_id"
-          ],
+          "columns": ["exercise_id", "concept_id"],
           "name": "generated_exercise_concepts_exercise_id_concept_id_pk"
         }
       },
@@ -1530,18 +1437,12 @@
       "indexes": {
         "generated_exercises_learner_status_lesson": {
           "name": "generated_exercises_learner_status_lesson",
-          "columns": [
-            "learner_id",
-            "status",
-            "lesson_id"
-          ],
+          "columns": ["learner_id", "status", "lesson_id"],
           "isUnique": false
         },
         "generated_exercises_dedupe": {
           "name": "generated_exercises_dedupe",
-          "columns": [
-            "dedupe_signature"
-          ],
+          "columns": ["dedupe_signature"],
           "isUnique": false
         }
       },
@@ -1550,12 +1451,8 @@
           "name": "generated_exercises_learner_id_learners_id_fk",
           "tableFrom": "generated_exercises",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1563,12 +1460,8 @@
           "name": "generated_exercises_job_id_generation_jobs_id_fk",
           "tableFrom": "generated_exercises",
           "tableTo": "generation_jobs",
-          "columnsFrom": [
-            "job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["job_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1576,12 +1469,8 @@
           "name": "generated_exercises_ai_call_id_ai_calls_id_fk",
           "tableFrom": "generated_exercises",
           "tableTo": "ai_calls",
-          "columnsFrom": [
-            "ai_call_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["ai_call_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1712,10 +1601,7 @@
       "indexes": {
         "generation_jobs_learner_status": {
           "name": "generation_jobs_learner_status",
-          "columns": [
-            "learner_id",
-            "status"
-          ],
+          "columns": ["learner_id", "status"],
           "isUnique": false
         }
       },
@@ -1724,12 +1610,8 @@
           "name": "generation_jobs_learner_id_learners_id_fk",
           "tableFrom": "generation_jobs",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1816,18 +1698,13 @@
       "indexes": {
         "goals_current": {
           "name": "goals_current",
-          "columns": [
-            "learner_id"
-          ],
+          "columns": ["learner_id"],
           "isUnique": true,
           "where": "\"goals\".\"effective_to\" IS NULL"
         },
         "goals_learner_from": {
           "name": "goals_learner_from",
-          "columns": [
-            "learner_id",
-            "effective_from"
-          ],
+          "columns": ["learner_id", "effective_from"],
           "isUnique": false
         }
       },
@@ -1836,12 +1713,8 @@
           "name": "goals_learner_id_learners_id_fk",
           "tableFrom": "goals",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1919,11 +1792,7 @@
       "indexes": {
         "hint_events_learner_exercise_created": {
           "name": "hint_events_learner_exercise_created",
-          "columns": [
-            "learner_id",
-            "exercise_id",
-            "created_at"
-          ],
+          "columns": ["learner_id", "exercise_id", "created_at"],
           "isUnique": false
         }
       },
@@ -1932,12 +1801,8 @@
           "name": "hint_events_learner_id_learners_id_fk",
           "tableFrom": "hint_events",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1945,12 +1810,8 @@
           "name": "hint_events_practice_set_item_id_practice_set_items_id_fk",
           "tableFrom": "hint_events",
           "tableTo": "practice_set_items",
-          "columnsFrom": [
-            "practice_set_item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["practice_set_item_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2124,10 +1985,7 @@
       "indexes": {
         "lesson_progress_learner_status": {
           "name": "lesson_progress_learner_status",
-          "columns": [
-            "learner_id",
-            "status"
-          ],
+          "columns": ["learner_id", "status"],
           "isUnique": false
         }
       },
@@ -2136,22 +1994,15 @@
           "name": "lesson_progress_learner_id_learners_id_fk",
           "tableFrom": "lesson_progress",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "lesson_progress_learner_id_lesson_id_pk": {
-          "columns": [
-            "learner_id",
-            "lesson_id"
-          ],
+          "columns": ["learner_id", "lesson_id"],
           "name": "lesson_progress_learner_id_lesson_id_pk"
         }
       },
@@ -2251,18 +2102,12 @@
       "indexes": {
         "mastery_evidence_learner_concept_created": {
           "name": "mastery_evidence_learner_concept_created",
-          "columns": [
-            "learner_id",
-            "concept_id",
-            "created_at"
-          ],
+          "columns": ["learner_id", "concept_id", "created_at"],
           "isUnique": false
         },
         "mastery_evidence_attempt": {
           "name": "mastery_evidence_attempt",
-          "columns": [
-            "attempt_id"
-          ],
+          "columns": ["attempt_id"],
           "isUnique": false
         }
       },
@@ -2271,12 +2116,8 @@
           "name": "mastery_evidence_learner_id_learners_id_fk",
           "tableFrom": "mastery_evidence",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2284,12 +2125,8 @@
           "name": "mastery_evidence_attempt_id_attempts_id_fk",
           "tableFrom": "mastery_evidence",
           "tableTo": "attempts",
-          "columnsFrom": [
-            "attempt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["attempt_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2416,20 +2253,13 @@
       "indexes": {
         "misconception_observations_active": {
           "name": "misconception_observations_active",
-          "columns": [
-            "learner_id",
-            "misconception_id"
-          ],
+          "columns": ["learner_id", "misconception_id"],
           "isUnique": true,
           "where": "\"misconception_observations\".\"status\" IN ('suspected', 'confirmed')"
         },
         "misconception_observations_learner_concept_status": {
           "name": "misconception_observations_learner_concept_status",
-          "columns": [
-            "learner_id",
-            "concept_id",
-            "status"
-          ],
+          "columns": ["learner_id", "concept_id", "status"],
           "isUnique": false
         }
       },
@@ -2438,12 +2268,8 @@
           "name": "misconception_observations_learner_id_learners_id_fk",
           "tableFrom": "misconception_observations",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2523,24 +2349,17 @@
       "indexes": {
         "mock_exam_items_exam_position": {
           "name": "mock_exam_items_exam_position",
-          "columns": [
-            "mock_exam_id",
-            "position"
-          ],
+          "columns": ["mock_exam_id", "position"],
           "isUnique": true
         },
         "mock_exam_items_exercise": {
           "name": "mock_exam_items_exercise",
-          "columns": [
-            "exercise_id"
-          ],
+          "columns": ["exercise_id"],
           "isUnique": false
         },
         "mock_exam_items_attempt": {
           "name": "mock_exam_items_attempt",
-          "columns": [
-            "attempt_id"
-          ],
+          "columns": ["attempt_id"],
           "isUnique": false
         }
       },
@@ -2549,12 +2368,8 @@
           "name": "mock_exam_items_mock_exam_id_mock_exams_id_fk",
           "tableFrom": "mock_exam_items",
           "tableTo": "mock_exams",
-          "columnsFrom": [
-            "mock_exam_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["mock_exam_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2562,12 +2377,8 @@
           "name": "mock_exam_items_exercise_id_generated_exercises_id_fk",
           "tableFrom": "mock_exam_items",
           "tableTo": "generated_exercises",
-          "columnsFrom": [
-            "exercise_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["exercise_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2575,12 +2386,8 @@
           "name": "mock_exam_items_attempt_id_attempts_id_fk",
           "tableFrom": "mock_exam_items",
           "tableTo": "attempts",
-          "columnsFrom": [
-            "attempt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["attempt_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2704,18 +2511,12 @@
       "indexes": {
         "mock_exams_learner_status_created": {
           "name": "mock_exams_learner_status_created",
-          "columns": [
-            "learner_id",
-            "status",
-            "created_at"
-          ],
+          "columns": ["learner_id", "status", "created_at"],
           "isUnique": false
         },
         "mock_exams_one_in_progress": {
           "name": "mock_exams_one_in_progress",
-          "columns": [
-            "learner_id"
-          ],
+          "columns": ["learner_id"],
           "isUnique": true,
           "where": "\"mock_exams\".\"status\" = 'in_progress'"
         }
@@ -2725,12 +2526,8 @@
           "name": "mock_exams_learner_id_learners_id_fk",
           "tableFrom": "mock_exams",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2738,12 +2535,8 @@
           "name": "mock_exams_generation_job_id_generation_jobs_id_fk",
           "tableFrom": "mock_exams",
           "tableTo": "generation_jobs",
-          "columnsFrom": [
-            "generation_job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["generation_job_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2850,10 +2643,7 @@
       "indexes": {
         "pending_ratings_set_flushed": {
           "name": "pending_ratings_set_flushed",
-          "columns": [
-            "practice_set_id",
-            "flushed_at"
-          ],
+          "columns": ["practice_set_id", "flushed_at"],
           "isUnique": false
         }
       },
@@ -2862,12 +2652,8 @@
           "name": "pending_ratings_learner_id_learners_id_fk",
           "tableFrom": "pending_ratings",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2875,12 +2661,8 @@
           "name": "pending_ratings_practice_set_id_practice_sets_id_fk",
           "tableFrom": "pending_ratings",
           "tableTo": "practice_sets",
-          "columnsFrom": [
-            "practice_set_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["practice_set_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2888,12 +2670,8 @@
           "name": "pending_ratings_attempt_id_attempts_id_fk",
           "tableFrom": "pending_ratings",
           "tableTo": "attempts",
-          "columnsFrom": [
-            "attempt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["attempt_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2989,17 +2767,12 @@
       "indexes": {
         "practice_set_items_set_position": {
           "name": "practice_set_items_set_position",
-          "columns": [
-            "practice_set_id",
-            "position"
-          ],
+          "columns": ["practice_set_id", "position"],
           "isUnique": true
         },
         "practice_set_items_exercise": {
           "name": "practice_set_items_exercise",
-          "columns": [
-            "exercise_id"
-          ],
+          "columns": ["exercise_id"],
           "isUnique": false
         }
       },
@@ -3008,12 +2781,8 @@
           "name": "practice_set_items_learner_id_learners_id_fk",
           "tableFrom": "practice_set_items",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3021,12 +2790,8 @@
           "name": "practice_set_items_practice_set_id_practice_sets_id_fk",
           "tableFrom": "practice_set_items",
           "tableTo": "practice_sets",
-          "columnsFrom": [
-            "practice_set_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["practice_set_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3122,11 +2887,7 @@
       "indexes": {
         "practice_sets_learner_kind_status": {
           "name": "practice_sets_learner_kind_status",
-          "columns": [
-            "learner_id",
-            "kind",
-            "status"
-          ],
+          "columns": ["learner_id", "kind", "status"],
           "isUnique": false
         }
       },
@@ -3135,12 +2896,8 @@
           "name": "practice_sets_learner_id_learners_id_fk",
           "tableFrom": "practice_sets",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3262,18 +3019,12 @@
       "indexes": {
         "remediation_suggestions_learner_concept_created": {
           "name": "remediation_suggestions_learner_concept_created",
-          "columns": [
-            "learner_id",
-            "concept_id",
-            "created_at"
-          ],
+          "columns": ["learner_id", "concept_id", "created_at"],
           "isUnique": false
         },
         "remediation_suggestions_set": {
           "name": "remediation_suggestions_set",
-          "columns": [
-            "practice_set_id"
-          ],
+          "columns": ["practice_set_id"],
           "isUnique": false
         }
       },
@@ -3282,12 +3033,8 @@
           "name": "remediation_suggestions_learner_id_learners_id_fk",
           "tableFrom": "remediation_suggestions",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3295,12 +3042,8 @@
           "name": "remediation_suggestions_practice_set_id_practice_sets_id_fk",
           "tableFrom": "remediation_suggestions",
           "tableTo": "practice_sets",
-          "columnsFrom": [
-            "practice_set_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["practice_set_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3308,12 +3051,8 @@
           "name": "remediation_suggestions_attempt_id_attempts_id_fk",
           "tableFrom": "remediation_suggestions",
           "tableTo": "attempts",
-          "columnsFrom": [
-            "attempt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["attempt_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3423,11 +3162,7 @@
       "indexes": {
         "review_logs_learner_concept_reviewed": {
           "name": "review_logs_learner_concept_reviewed",
-          "columns": [
-            "learner_id",
-            "concept_id",
-            "reviewed_at"
-          ],
+          "columns": ["learner_id", "concept_id", "reviewed_at"],
           "isUnique": false
         }
       },
@@ -3436,12 +3171,8 @@
           "name": "review_logs_learner_id_learners_id_fk",
           "tableFrom": "review_logs",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3551,12 +3282,7 @@
       "indexes": {
         "session_summaries_learner_scope": {
           "name": "session_summaries_learner_scope",
-          "columns": [
-            "learner_id",
-            "scope_type",
-            "scope_id",
-            "created_at"
-          ],
+          "columns": ["learner_id", "scope_type", "scope_id", "created_at"],
           "isUnique": false
         }
       },
@@ -3565,12 +3291,8 @@
           "name": "session_summaries_learner_id_learners_id_fk",
           "tableFrom": "session_summaries",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3578,12 +3300,8 @@
           "name": "session_summaries_ai_call_id_ai_calls_id_fk",
           "tableFrom": "session_summaries",
           "tableTo": "ai_calls",
-          "columnsFrom": [
-            "ai_call_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["ai_call_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3634,9 +3352,7 @@
       "indexes": {
         "session_summary_concepts_concept": {
           "name": "session_summary_concepts_concept",
-          "columns": [
-            "concept_id"
-          ],
+          "columns": ["concept_id"],
           "isUnique": false
         }
       },
@@ -3645,22 +3361,15 @@
           "name": "session_summary_concepts_summary_id_session_summaries_id_fk",
           "tableFrom": "session_summary_concepts",
           "tableTo": "session_summaries",
-          "columnsFrom": [
-            "summary_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["summary_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "session_summary_concepts_summary_id_concept_id_pk": {
-          "columns": [
-            "summary_id",
-            "concept_id"
-          ],
+          "columns": ["summary_id", "concept_id"],
           "name": "session_summary_concepts_summary_id_concept_id_pk"
         }
       },
@@ -3705,22 +3414,15 @@
           "name": "settings_learner_id_learners_id_fk",
           "tableFrom": "settings",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "settings_learner_id_key_pk": {
-          "columns": [
-            "learner_id",
-            "key"
-          ],
+          "columns": ["learner_id", "key"],
           "name": "settings_learner_id_key_pk"
         }
       },
@@ -3777,12 +3479,8 @@
           "name": "submissions_attempt_id_attempts_id_fk",
           "tableFrom": "submissions",
           "tableTo": "attempts",
-          "columnsFrom": [
-            "attempt_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["attempt_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3790,12 +3488,8 @@
           "name": "submissions_learner_id_learners_id_fk",
           "tableFrom": "submissions",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3913,17 +3607,12 @@
       "indexes": {
         "tutor_messages_thread_created": {
           "name": "tutor_messages_thread_created",
-          "columns": [
-            "thread_id",
-            "created_at"
-          ],
+          "columns": ["thread_id", "created_at"],
           "isUnique": false
         },
         "tutor_messages_status": {
           "name": "tutor_messages_status",
-          "columns": [
-            "status"
-          ],
+          "columns": ["status"],
           "isUnique": false
         }
       },
@@ -3932,12 +3621,8 @@
           "name": "tutor_messages_thread_id_tutor_threads_id_fk",
           "tableFrom": "tutor_messages",
           "tableTo": "tutor_threads",
-          "columnsFrom": [
-            "thread_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["thread_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3945,12 +3630,8 @@
           "name": "tutor_messages_ai_call_id_ai_calls_id_fk",
           "tableFrom": "tutor_messages",
           "tableTo": "ai_calls",
-          "columnsFrom": [
-            "ai_call_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["ai_call_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -4098,20 +3779,12 @@
       "indexes": {
         "tutor_threads_learner_scope_status": {
           "name": "tutor_threads_learner_scope_status",
-          "columns": [
-            "learner_id",
-            "scope_type",
-            "scope_id",
-            "status"
-          ],
+          "columns": ["learner_id", "scope_type", "scope_id", "status"],
           "isUnique": false
         },
         "tutor_threads_learner_last_message": {
           "name": "tutor_threads_learner_last_message",
-          "columns": [
-            "learner_id",
-            "last_message_at"
-          ],
+          "columns": ["learner_id", "last_message_at"],
           "isUnique": false
         }
       },
@@ -4120,12 +3793,8 @@
           "name": "tutor_threads_learner_id_learners_id_fk",
           "tableFrom": "tutor_threads",
           "tableTo": "learners",
-          "columnsFrom": [
-            "learner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["learner_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }

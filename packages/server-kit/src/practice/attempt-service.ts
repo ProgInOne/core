@@ -42,6 +42,7 @@ import {
   type FinishSetResponse,
 } from '@proginone/shared';
 import type { ContentExercise, ContentRepository } from '../content/repository.ts';
+import { learnerExercise } from '../content/generated.ts';
 import {
   countAppliedItemAttempts,
   countAppliedStandaloneAttempts,
@@ -199,7 +200,12 @@ export class AttemptService {
   async submitGraded(request: AttemptRequest): Promise<SubmitAttemptResponse> {
     const { learnerId } = learnerContext(this.#userDb);
     const found = findItem(this.#userDb.orm, learnerId, request.practiceSetItemId);
-    const exercise = this.#content.repo.getExercise(request.exerciseId);
+    const exercise = learnerExercise(
+      this.#content,
+      this.#userDb.orm,
+      learnerId,
+      request.exerciseId,
+    );
     // Anything off about the item is reported by submit(), before any code runs.
     if (found?.item.exerciseId !== request.exerciseId || !exercise) return this.submit(request);
     const { spec } = loadSpec(this.#content.language.registry, exercise);
@@ -318,7 +324,7 @@ export class AttemptService {
         { details: { itemId: item.id, status: item.status } },
       );
     }
-    const exercise = repo.getExercise(item.exerciseId);
+    const exercise = learnerExercise(this.#content, orm, learnerId, item.exerciseId);
     if (!exercise) {
       throw new AppError('NOT_FOUND', 404, '문제를 찾을 수 없습니다.', {
         details: { id: item.exerciseId },
