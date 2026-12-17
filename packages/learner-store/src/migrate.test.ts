@@ -34,10 +34,11 @@ describe('migrateUserDb', () => {
       '0004_goals',
       '0005_session_summaries',
       '0006_lesson_time_code_drafts',
+      '0007_ai_mock_exams',
     ]);
     expect(backup).not.toHaveBeenCalled();
     expect(schemaState(userDb.sqlite)).toMatchObject({
-      current: '0006_lesson_time_code_drafts',
+      current: '0007_ai_mock_exams',
       pending: [],
     });
   });
@@ -76,7 +77,7 @@ describe('migrateUserDb', () => {
     const marker = reopened.sqlite.prepare("SELECT value FROM app_meta WHERE key = 'marker'").get();
     expect(marker).toEqual({ value: 'before' });
     expect(schemaState(reopened.sqlite)).toMatchObject({
-      current: '0006_lesson_time_code_drafts',
+      current: '0007_ai_mock_exams',
       pending: [],
     });
     const oops = reopened.sqlite
@@ -99,6 +100,7 @@ describe('migrateUserDb', () => {
       '0004_goals',
       '0005_session_summaries',
       '0006_lesson_time_code_drafts',
+      '0007_ai_mock_exams',
     ]);
     userDb.sqlite
       .prepare(
@@ -119,6 +121,7 @@ describe('migrateUserDb', () => {
       '0004_goals',
       '0005_session_summaries',
       '0006_lesson_time_code_drafts',
+      '0007_ai_mock_exams',
     ]);
 
     expect(backup).toHaveBeenCalledOnce();
@@ -188,6 +191,7 @@ describe('migrateUserDb', () => {
       '0004_goals',
       '0005_session_summaries',
       '0006_lesson_time_code_drafts',
+      '0007_ai_mock_exams',
     ]);
     expect(backup).toHaveBeenCalledOnce();
     expect(userDb.sqlite.prepare('SELECT id FROM hint_events').all()).toEqual([{ id: 'H1' }]);
@@ -230,6 +234,7 @@ describe('migrateUserDb', () => {
       '0004_goals',
       '0005_session_summaries',
       '0006_lesson_time_code_drafts',
+      '0007_ai_mock_exams',
     ]);
     expect(backup).toHaveBeenCalledOnce();
     const insert = (id: string, mc: string, status: string, evidence: string, extra = '') =>
@@ -280,6 +285,7 @@ describe('migrateUserDb', () => {
       '0004_goals',
       '0005_session_summaries',
       '0006_lesson_time_code_drafts',
+      '0007_ai_mock_exams',
     ]);
     const insert = (id: string, minutes: number, to: number | null, date: string | null = null) =>
       userDb.sqlite
@@ -325,6 +331,7 @@ describe('migrateUserDb', () => {
     expect(await migrateUserDb(userDb, { backup })).toEqual([
       '0005_session_summaries',
       '0006_lesson_time_code_drafts',
+      '0007_ai_mock_exams',
     ]);
     const insert = (id: string, source: string, json: string) =>
       userDb.sqlite
@@ -360,7 +367,10 @@ describe('migrateUserDb', () => {
       )
       .run();
     const backup = vi.fn(() => Promise.resolve(join(dataDir, 'unused')));
-    expect(await migrateUserDb(userDb, { backup })).toEqual(['0006_lesson_time_code_drafts']);
+    expect(await migrateUserDb(userDb, { backup })).toEqual([
+      '0006_lesson_time_code_drafts',
+      '0007_ai_mock_exams',
+    ]);
     // Lessons from before the migration have no measured time (left out of the calibration).
     expect(userDb.sqlite.prepare('SELECT active_ms FROM lesson_progress').get()).toEqual({
       active_ms: null,
