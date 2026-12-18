@@ -612,9 +612,13 @@ export class MockExamService {
     const accepted: string[] = [];
     const needsRun: MockExamVerificationTask[] = [];
     const staticCandidates: GeneratedExerciseRow[] = [];
+    const needsRunHook = this.#content.language.generatedVerificationNeedsRun;
     for (const row of candidates) {
       const def = registry.getExerciseType(row.type);
-      if (def?.requiresRun(row.specJson)) {
+      const verifiedByRun = def
+        ? (needsRunHook?.(row.type, row.specJson) ?? def.requiresRun(row.specJson))
+        : false;
+      if (verifiedByRun) {
         needsRun.push({
           candidateId: row.id,
           type: row.type,
