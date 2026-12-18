@@ -3,7 +3,12 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CodeItemLayoutProps, WebLanguageKit } from '../language/language.tsx';
-import { renderApp, TEST_CLIENT_LANGUAGE, TEST_LANGUAGE } from '../test/render-app.tsx';
+import {
+  renderApp,
+  TEST_CLIENT_LANGUAGE,
+  TEST_LANGUAGE,
+  TEST_SERVER_PREVIEW_LANGUAGE,
+} from '../test/render-app.tsx';
 import { TEST_CLIENT_RUN } from '../test/test-language.tsx';
 import {
   attemptResponse,
@@ -176,6 +181,30 @@ describe('the run of a code exercise', () => {
     await user.keyboard("{Control>}'{/Control}");
     expect(await screen.findByText('실행함: print(2)')).toBeVisible();
     expect(calls.some((c) => c.path === '/attempts')).toBe(false);
+  });
+
+  it('server preview: runs in the item runtime but sends no browser run result', async () => {
+    const user = userEvent.setup();
+    const { calls } = open(
+      api(codeView({ requiresRun: true }), { engineApplied: false }),
+      TEST_SERVER_PREVIEW_LANGUAGE,
+    );
+    await user.type(await screen.findByRole('textbox', { name: '코드' }), 'print(1)');
+    await user.click(screen.getByRole('button', { name: '실행' }));
+    expect(screen.getByText('미리보기: print(1)')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: /확실해요/ }));
+    expect(
+      await screen.findByText('이번 제출은 기록에 반영하지 않았어요. 다시 제출해 주세요.'),
+    ).toBeVisible();
+    const body = calls.find((c) => c.path === '/attempts')?.body as Record<string, unknown>;
+    expect(body).toBeDefined();
+    expect(body).not.toHaveProperty('runResult');
+  });
+
+  it('server without a preview runtime: no run controls', async () => {
+    open(api(codeView({ requiresRun: true })));
+    expect(await screen.findByRole('textbox', { name: '코드' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: '실행' })).not.toBeInTheDocument();
   });
 
   it('mixed: resolves the run of each item from its type and public spec', async () => {

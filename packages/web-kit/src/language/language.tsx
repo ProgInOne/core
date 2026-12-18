@@ -113,11 +113,13 @@ export interface CodeItemLayoutProps extends HTMLAttributes<HTMLDivElement> {
 /**
  * Where one exercise type runs; must match the server's `RunSource` of the same type. `client`:
  * the browser runs the learner's code (`useItemRuntime`) and sends the run with the answer, and
- * the tutor may see the code and the last run. `server`: the renderer runs what it needs by
- * itself.
+ * the tutor may see the code and the last run. `server`: the server runs and grades the answer;
+ * the optional `useItemRuntime` is only a preview/runtime for the item (the browser never sends a
+ * run result, and `beforeSubmit` is not called).
  */
 export type WebRun =
-  { kind: 'client'; useItemRuntime: (input: ItemRuntimeInput) => ItemRuntime } | { kind: 'server' };
+  | { kind: 'client'; useItemRuntime: (input: ItemRuntimeInput) => ItemRuntime }
+  | { kind: 'server'; useItemRuntime?: (input: ItemRuntimeInput) => ItemRuntime };
 
 /**
  * Chooses the run of an exercise type from its public spec. An app may mix runs (React in the

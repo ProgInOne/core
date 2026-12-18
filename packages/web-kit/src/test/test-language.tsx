@@ -184,6 +184,53 @@ export const TEST_CLIENT_LANGUAGE: WebLanguageKit = {
   run: TEST_CLIENT_RUN,
 };
 
+/** A `server` run with a preview runtime: the form runs, but grading runs on the server. */
+function useServerPreviewRuntime(input: ItemRuntimeInput): ItemRuntime {
+  const [ran, setRan] = useState<string | null>(null);
+  const code = codeOf(input.answer);
+  const canRun = isDemo(input.exercise) && input.view.requiresRun;
+  const run = () => {
+    setRan(code ?? '');
+  };
+  return {
+    rendererProps: canRun
+      ? { onRun: run, ...(ran === null ? {} : { ran: `미리보기: ${ran}` }) }
+      : {},
+    beforeSubmit: () => Promise.reject(new Error('server runs must not call beforeSubmit')),
+    reset: () => {
+      setRan(null);
+    },
+    note: ran === null ? null : '미리보기 완료',
+    onRunShortcut: canRun ? run : undefined,
+    tutor: {
+      code: () => (code === null ? null : { [DEMO_PATH]: code }),
+      run: (checks) =>
+        ran === null
+          ? null
+          : {
+              status: 'preview',
+              console: [ran],
+              error: null,
+              failedChecks: (checks ?? [])
+                .filter((c) => c.visible && !c.passed)
+                .map((c) => ({ id: c.id, description: c.description ?? c.id })),
+            },
+      hasRun: ran !== null,
+    },
+  };
+}
+
+export const TEST_SERVER_PREVIEW_RUN: WebRun = {
+  kind: 'server',
+  useItemRuntime: useServerPreviewRuntime,
+};
+
+/** Code types use a server preview runtime (Next.js): no browser run result is sent. */
+export const TEST_SERVER_PREVIEW_LANGUAGE: WebLanguageKit = {
+  ...TEST_LANGUAGE,
+  run: TEST_SERVER_PREVIEW_RUN,
+};
+
 /** Code types resolve to the browser run, everything else to the server (React + Next). */
 export const TEST_MIXED_LANGUAGE: WebLanguageKit = {
   ...TEST_LANGUAGE,

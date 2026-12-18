@@ -279,7 +279,7 @@ interface AppExtensions {
 | 앱 이름이 든 문구 | 머리글 로고 라벨, 서버에 연결할 수 없다는 대시보드 안내, 백업 폴더 안내 | `useAppIdentity().displayName` |
 | 언어 표기 | 코드 블록 강조 언어(`Markdown`, `parts`), 과정 목록 언어 이름, 참고 문서 이름("MDN 문서"/"참고 문서") | `WebLanguageKit.codeLanguage`, `texts` |
 | 문제 유형 | 유형 이름, 코드 유형, 본문 안 이해도 확인 유형, 렌더러가 코드를 직접 보여 주는 유형 | `WebLanguageKit.exercises` |
-| 실행 방식 | JavaScript `PracticeItem`의 실행 계획 → 러너 실행 → 결과 보내기, 웹 과제 미리보기, 튜터에 보내는 실행 결과 | `WebLanguageKit.run`(단일 값 또는 유형별 resolver, `client`일 때만 `useItemRuntime`) |
+| 실행 방식 | JavaScript `PracticeItem`의 실행 계획 → 러너 실행 → 결과 보내기, 웹 과제 미리보기, 튜터에 보내는 실행 결과 | `WebLanguageKit.run`(단일 값 또는 유형별 resolver, `client`와 서버 미리보기 런타임에서 `useItemRuntime`) |
 | 언어별 문구·항목 | 레슨 단계 이름("직접 해 보기"/"예제 따라가기"), 해설 절 이름, 자동 완성·작업대 테마 설명, 단축키 항목, 설정 메뉴 항목 | `texts`, 확장 지점 |
 
 `practice`는 개념·복습·평가·튜터가 모두 가져오는 허브입니다(유형 이름, `Markdown`, 채점 결과 표시).
@@ -370,7 +370,7 @@ interface WebLanguageKit {
   run: WebRunSources;
   // type WebRun =
   //   | { kind: 'client'; useItemRuntime: (item: ItemRuntimeInput) => ItemRuntime }
-  //   | { kind: 'server' };
+  //   | { kind: 'server'; useItemRuntime?: (item: ItemRuntimeInput) => ItemRuntime };
   // type WebRunSources = WebRun | { resolve(typeId: string, spec: unknown): WebRun };
   /** 코드 문제의 배치(JavaScript 작업대 나누기). 없으면 한 열. */
   CodeItemLayout?: ComponentType<{ typeId: string; problem: ReactNode; work: ReactNode }>;
