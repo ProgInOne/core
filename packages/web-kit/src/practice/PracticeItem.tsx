@@ -160,7 +160,8 @@ const NO_RUNTIME: ItemRuntime = {
  * `PracticeItem` by item id), so the hook is called on every render or never.
  */
 function useItemRuntime(run: WebRun, input: ItemRuntimeInput): ItemRuntime {
-  return run.kind === 'client' ? run.useItemRuntime(input) : NO_RUNTIME;
+  if (run.kind === 'client') return run.useItemRuntime(input);
+  return run.useItemRuntime ? run.useItemRuntime(input) : NO_RUNTIME;
 }
 
 function ItemWorkspace({
@@ -254,9 +255,9 @@ function ItemWorkspace({
   });
   const tutorCode = () => {
     if (!tutorSeesCode) return null;
-    return run.kind === 'client'
-      ? work.current.runtime.tutor.code()
-      : tutorCodeFiles(exercises.draftFiles(work.current.answer));
+    return (
+      work.current.runtime.tutor.code() ?? tutorCodeFiles(exercises.draftFiles(work.current.answer))
+    );
   };
   const tutorRun = () =>
     work.current.runtime.tutor.run(
@@ -322,7 +323,9 @@ function ItemWorkspace({
     setSubmitting(true);
     setError(null);
     try {
-      const { runResult } = await runtime.beforeSubmit(answer);
+      // `server` runs grade on the server: never ask the browser runtime to run before submit.
+      const runResult =
+        run.kind === 'client' ? (await runtime.beforeSubmit(answer)).runResult : undefined;
       const res = await submitAttempt({
         practiceSetItemId: item.id,
         exerciseId: view.id,
