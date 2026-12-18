@@ -402,7 +402,7 @@ const predictType: ExerciseTypeDef<
   leakFingerprints: () => [],
 };
 
-function predictLanguage(): LanguageKit {
+function predictLanguage(overrides: Partial<LanguageKit> = {}): LanguageKit {
   const registry = createExerciseRegistry<string, unknown>({
     types: [...COMMON_EXERCISE_TYPES, registerExerciseType(predictType)],
     parseRun: (raw) =>
@@ -410,8 +410,68 @@ function predictLanguage(): LanguageKit {
         ? { success: true, data: raw }
         : { success: false, error: 'not a run' },
   });
-  return { ...clientLanguage(), registry };
+  return { ...clientLanguage(), registry, ...overrides };
 }
+
+describe('execution verification hook', () => {
+  it('lets the language turn the handshake off for a run-graded type', async () => {
+    const { call } = await readyApp(
+      predictLanguage({ generatedVerificationNeedsRun: () => false }),
+    );
+    const created = (
+      await call('POST', '/mock-exams', {
+        courseId: COURSE,
+        count: 10,
+        timeLimitSeconds: 1200,
+      })
+    ).json as MockExam;
+    let exam = created;
+    let sawVerifying = false;
+    for (let i = 0; i < 200; i++) {
+      exam = (await call('GET', `/mock-exams/${created.id}`)).json as MockExam;
+      if (exam.job?.status === 'verifying') sawVerifying = true;
+      if (exam.status === 'ready' || exam.status === 'failed') break;
+      await wait();
+    }
+    expect(exam.status).toBe('ready');
+    expect(sawVerifying).toBe(false);
+    expect(exam.job?.verificationTasks).toBeNull();
+    expect(exam.items).toHaveLength(10);
+  });
+
+  it('sends a type the hook names through the handshake though grading needs no run', async () => {
+    const language: LanguageKit = {
+      ...clientLanguage(),
+      generatedVerificationNeedsRun: (typeId) => typeId === 'true_false',
+    };
+    const { call } = await readyApp(language);
+    const created = (
+      await call('POST', '/mock-exams', {
+        courseId: COURSE,
+        count: 10,
+        timeLimitSeconds: 1200,
+      })
+    ).json as MockExam;
+    let exam = created;
+    const taskTypes: string[] = [];
+    for (let i = 0; i < 400; i++) {
+      exam = (await call('GET', `/mock-exams/${created.id}`)).json as MockExam;
+      if (exam.status === 'ready' || exam.status === 'failed') break;
+      const tasks = exam.job?.verificationTasks;
+      if (exam.job?.status === 'verifying' && tasks && tasks.length > 0) {
+        taskTypes.push(...tasks.map((t) => t.type));
+        const posted = await call('POST', `/mock-exams/${created.id}/verifications`, {
+          results: tasks.map((t) => ({ candidateId: t.candidateId, status: 'pass' as const })),
+        });
+        expect(posted.status).toBe(200);
+      }
+      await wait();
+    }
+    expect(exam.status).toBe('ready');
+    expect(taskTypes).toEqual(['true_false', 'true_false']);
+    expect(exam.items).toHaveLength(10);
+  });
+});
 
 describe('execution verification handshake', () => {
   it('hands verificationTasks to the client and promotes the candidates it passes', async () => {
