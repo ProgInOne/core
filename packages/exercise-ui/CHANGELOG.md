@@ -1,5 +1,12 @@
 # @proginone/exercise-ui
 
+## 0.16.0
+
+### Patch Changes
+
+- @proginone/exercise-core@0.16.0
+  - @proginone/ui@0.16.0
+
 ## 0.15.0
 
 ### Patch Changes
