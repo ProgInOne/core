@@ -150,6 +150,22 @@ describe('server run source', () => {
     expect(count(ctx, 'attempts')).toBe(0);
   });
 
+  it('checks a closed set before starting the server runner', async () => {
+    const r = runner();
+    const ctx = await practiceApp({ extraExercises: [ECHO], language: serverLanguage(r) });
+    const set = await lessonSet(ctx);
+    for (const item of set.items) {
+      const skipped = await ctx.call('POST', `/practice-sets/${set.id}/items/${item.id}/skip`);
+      expect(skipped.status).toBe(200);
+    }
+    const echo = set.items.find((item) => item.exerciseId === ECHO.id);
+    if (!echo) throw new Error('the lesson set misses the echo exercise');
+    const res = await submitEcho(ctx, echo);
+    expect(res.status).toBe(409);
+    expect(errorCode(res.json)).toBe('PRACTICE_SET_CLOSED');
+    expect(r.runPlan).not.toHaveBeenCalled();
+  });
+
   it('runs a try task on the server too', async () => {
     const r = runner('wrong');
     const ctx = await practiceApp({ extraExercises: [TRY], language: serverLanguage(r) });
