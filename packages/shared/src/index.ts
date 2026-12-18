@@ -4,6 +4,7 @@ export * from './data.ts';
 export * from './settings.ts';
 export * from './curriculum.ts';
 export * from './practice.ts';
+export * from './mock-exam.ts';
 export * from './ai.ts';
 export * from './tutor.ts';
 export * from './learning.ts';

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, ne, or } from 'drizzle-orm';
 import type { Orm } from './connection.ts';
 import { answerJson, gradingJson, stringListJson } from './json.ts';
 import { fromRow } from './json-io.ts';
@@ -6,6 +6,8 @@ import {
   attempts,
   hintEvents,
   masteryEvidence,
+  mockExamItems,
+  mockExams,
   practiceSetItems,
   practiceSets,
   submissions,
@@ -26,12 +28,16 @@ export interface GradedAttemptRow {
   misconceptionIds: string[];
   setKind: (typeof practiceSets.$inferSelect)['kind'] | null;
   setStatus: (typeof practiceSets.$inferSelect)['status'] | null;
+  /** The completed mock exam the attempt belongs to (D-104); null outside mock exams. */
+  mockExamId: string | null;
 }
 
 /**
  * Every graded attempt of the learner (sandbox errors excluded), newest first, optionally for
  * one exercise. Attempts the engine did not count (`engine_applied = 0`: sandbox failures and a
  * project's unfinished or repeated runs, D-048) are left out too: they are not wrong answers.
+ * Finished mock exam attempts (`engine_applied = 0`, D-104) are included with their `mockExamId`
+ * so mistake notes show them as "모의고사"; in-progress exam attempts stay hidden.
  * The `attempts_learner_submitted` index serves the scan.
  */
 export function listGradedAttempts(
@@ -51,15 +57,21 @@ export function listGradedAttempts(
       misconceptionIds: attempts.misconceptionIdsJson,
       setKind: practiceSets.kind,
       setStatus: practiceSets.status,
+      mockExamId: mockExams.id,
     })
     .from(attempts)
     .leftJoin(practiceSetItems, eq(attempts.practiceSetItemId, practiceSetItems.id))
     .leftJoin(practiceSets, eq(practiceSetItems.practiceSetId, practiceSets.id))
+    .leftJoin(mockExamItems, eq(attempts.id, mockExamItems.attemptId))
+    .leftJoin(mockExams, eq(mockExamItems.mockExamId, mockExams.id))
     .where(
       and(
         eq(attempts.learnerId, learnerId),
         ne(attempts.outcome, 'error'),
-        eq(attempts.engineApplied, true),
+        or(
+          eq(attempts.engineApplied, true),
+          and(eq(attempts.engineApplied, false), eq(mockExams.status, 'completed')),
+        ),
         exerciseId === undefined ? undefined : eq(attempts.exerciseId, exerciseId),
       ),
     )

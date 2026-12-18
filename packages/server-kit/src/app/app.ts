@@ -9,6 +9,7 @@ import type { DataResetService } from '../backup/reset-service.ts';
 import type { ContentAccess } from '../content/content-access.ts';
 import type { AiService } from '../ai/ai-service.ts';
 import type { PracticeServices } from '../practice/index.ts';
+import type { MockExamService } from '../mock-exam/service.ts';
 import type { SettingsService } from '../settings/service.ts';
 import type { EvaluatorService } from '../tutor/evaluator-service.ts';
 import type { MemoryService } from '../tutor/memory-service.ts';
@@ -25,6 +26,7 @@ import { learningRoutes } from './routes/learning.ts';
 import { attemptRoutes, practiceSetRoutes } from './routes/practice.ts';
 import { settingsRoutes } from '../http/routes/settings.ts';
 import { aiHintRoutes, attemptAiRoutes, tutorRoutes } from './routes/tutor.ts';
+import { mockExamRoutes } from './routes/mock-exams.ts';
 import { maintenance, MaintenanceState, security, type ExtraHost } from '../http/security.ts';
 import { webRoutes } from '../http/web.ts';
 import { hasClientRuns } from '../language.ts';
@@ -64,6 +66,8 @@ export interface AppDeps {
     evaluator?: EvaluatorService;
     keepAliveMs?: number;
   };
+  /** AI-generated mock exams (D-104). Omitted in tests that do not exercise them. */
+  mockExam?: MockExamService;
   /** Built web app to serve (production). Omitted in development, where Vite serves it. */
   webDistDir?: string;
   maintenance?: MaintenanceState;
@@ -89,6 +93,7 @@ export function createApp({
   content,
   practice,
   ai,
+  mockExam,
   webDistDir,
   maintenance: state = new MaintenanceState(),
   version = '0.0.0',
@@ -155,6 +160,7 @@ export function createApp({
       .route('/exercises', aiHintRoutes(ai.tutor));
     if (ai.evaluator) api.route('/attempts', attemptAiRoutes(ai.evaluator));
   }
+  if (mockExam) api.route('/mock-exams', mockExamRoutes(mockExam));
   extensions.apiRoutes?.(api);
   const routes = app.route('/api/v1', api);
   extensions.rootRoutes?.(app);

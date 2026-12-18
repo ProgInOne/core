@@ -1,5 +1,14 @@
 # @proginone/web-kit
 
+## 0.16.0
+
+### Patch Changes
+
+- Updated dependencies [64163da]
+  - @proginone/shared@0.16.0
+  - @proginone/exercise-ui@0.16.0
+  - @proginone/ui@0.16.0
+
 ## 0.15.0
 
 ### Patch Changes

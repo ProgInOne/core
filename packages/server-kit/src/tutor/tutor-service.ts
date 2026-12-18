@@ -29,6 +29,7 @@ import type { UserDb } from '@proginone/learner-store/connection';
 import { findItem, insertHintEvent } from '@proginone/learner-store/exercise-records';
 import { ensureLearner, newId, type Learner } from '@proginone/learner-store/learners';
 import { getSet, inActiveAssessment } from '@proginone/learner-store/practice-sets';
+import { mockExamInProgressForExercise } from '@proginone/learner-store/mock-exams';
 import { getLessonProgress } from '@proginone/learner-store/progress';
 import {
   findMessage,
@@ -157,7 +158,10 @@ export class TutorService {
         throw aiAppError(new AIError('AI_LOCKED_IN_ASSESSMENT'));
       }
     }
-    if (inActiveAssessment(this.#deps.userDb.orm, learnerId, exerciseId)) {
+    if (
+      inActiveAssessment(this.#deps.userDb.orm, learnerId, exerciseId) ||
+      mockExamInProgressForExercise(this.#deps.userDb.orm, learnerId, exerciseId) !== null
+    ) {
       throw aiAppError(new AIError('AI_LOCKED_IN_ASSESSMENT'));
     }
     return { exercise, itemId };

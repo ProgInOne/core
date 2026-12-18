@@ -23,6 +23,7 @@ const CONTEXT_LABELS: Readonly<Record<AttemptContext, string>> = {
   custom: '자유 연습',
   diagnostic: '진단',
   inline: '본문 확인 문제',
+  mock_exam: '모의고사',
 };
 
 /** Back to the list, keeping nothing but the section (filters live in the list's address). */

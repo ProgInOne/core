@@ -1,4 +1,17 @@
+import { DEFAULT_MOCK_EXAM_MAX_START_USED_PERCENT } from '@proginone/shared';
 import { z } from 'zod';
+
+const mockExamConfigSchema = z
+  .object({
+    /** Highest usage window (%) at which a mock exam may be started (D-104). */
+    maxStartUsedPercent: z
+      .number()
+      .int()
+      .min(1)
+      .max(100)
+      .default(DEFAULT_MOCK_EXAM_MAX_START_USED_PERCENT),
+  })
+  .prefault({});
 
 /** Process-level settings. UI settings (theme, learning mode) live in user.db, not here. */
 export const configSchema = z.object({
@@ -12,6 +25,8 @@ export const configSchema = z.object({
   openBrowser: z.boolean(),
   aiProvider: z.enum(['codex', 'mock']),
   mode: z.enum(['development', 'production', 'test']),
+  /** `practice.mockExam.maxStartUsedPercent`: the mock exam start gate (D-104). */
+  practice: z.object({ mockExam: mockExamConfigSchema }).prefault({}),
 });
 export type Config = z.infer<typeof configSchema>;
 

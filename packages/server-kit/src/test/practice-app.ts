@@ -12,6 +12,7 @@ import { SettingsService } from '../settings/service.ts';
 import { EvaluatorService } from '../tutor/evaluator-service.ts';
 import { MemoryService } from '../tutor/memory-service.ts';
 import { TutorService } from '../tutor/tutor-service.ts';
+import { MockExamService, type MockExamRunner } from '../mock-exam/service.ts';
 import { addTemplateFixture, writeContentDb, type FixtureExercise } from './content-fixture.ts';
 import type { LanguageKit } from '../language.ts';
 import type { AppExtensions } from '../app/app.ts';
@@ -39,6 +40,12 @@ export async function practiceApp(
     /** Adds the template unit (`addTemplateFixture`; its pool is returned as `pool`). */
     templates?: boolean;
     extensions?: AppExtensions;
+    /** Wire the mock exam service (D-104); `runner` defaults to the tutor's TaskRunner. */
+    mockExam?: {
+      runner?: MockExamRunner;
+      maxStartUsedPercent?: number;
+      verificationTimeoutMs?: number;
+    };
   } = {},
 ) {
   const ctx = await setupDb();
@@ -98,6 +105,22 @@ export async function practiceApp(
     log: silentLog,
     memory,
   });
+  const mockExam = options.mockExam
+    ? new MockExamService({
+        userDb: ctx.userDb,
+        content,
+        ai: aiService,
+        runner: options.mockExam.runner ?? runner,
+        log: silentLog,
+        now,
+        ...(options.mockExam.maxStartUsedPercent === undefined
+          ? {}
+          : { maxStartUsedPercent: options.mockExam.maxStartUsedPercent }),
+        ...(options.mockExam.verificationTimeoutMs === undefined
+          ? {}
+          : { verificationTimeoutMs: options.mockExam.verificationTimeoutMs }),
+      })
+    : undefined;
   const app = createApp({
     identity: TEST_APP,
     config: { port: 4311, mode: 'production' },
@@ -108,6 +131,7 @@ export async function practiceApp(
     content,
     practice,
     ai: { ai: aiService, tutor, memory, evaluator, keepAliveMs: 50 },
+    ...(mockExam ? { mockExam } : {}),
     maintenance: ctx.maintenance,
     ...(options.extensions ? { extensions: options.extensions } : {}),
   });
@@ -156,6 +180,7 @@ export async function practiceApp(
     call,
     open,
     practice,
+    mockExam,
     ai: { provider, service: aiService, tutor, memory, evaluator, runner },
   };
 }

@@ -26,6 +26,10 @@ import {
   TUTOR_MESSAGE_STATUSES,
   TUTOR_SCOPE_TYPES,
   TUTOR_THREAD_STATUSES,
+  GENERATED_EXERCISE_STATUSES,
+  GENERATION_JOB_STATUSES,
+  MOCK_EXAM_STATUSES,
+  MOCK_EXAM_ITEM_STATUSES,
 } from '@proginone/shared';
 import { AI_CALL_STATUSES } from '@proginone/ai';
 import { sql } from 'drizzle-orm';
@@ -787,5 +791,167 @@ export const codeDrafts = sqliteTable(
     primaryKey({ columns: [t.learnerId, t.kind, t.refId] }),
     check('code_drafts_kind', inList(t.kind, CODE_DRAFT_KINDS)),
     check('code_drafts_files_json', jsonValid(t.filesJson)),
+  ],
+);
+
+// ── AI-generated exercises and mock exams (D-104, migration 0007) ─────────────
+// docs/design/data-model.md#generated_exercises-generation_jobs, #mock_exams-mock_exam_items.
+// Generated content is learner-owned data and lives in user.db. Mock exam attempts are rows of
+// `attempts` with `engine_applied = 0`; they never change mastery, FSRS or lesson progress.
+
+/** A generation request (mock exam batches in v1). `request_json` holds the conditions. */
+export const generationJobs = sqliteTable(
+  'generation_jobs',
+  {
+    id: text('id').primaryKey(),
+    learnerId: learnerId(),
+    requestJson: text('request_json', { mode: 'json' }).notNull(),
+    status: text('status', { enum: GENERATION_JOB_STATUSES }).notNull().default('queued'),
+    aiCallIdsJson: text('ai_call_ids_json', { mode: 'json' }).notNull().default([]),
+    producedCount: integer('produced_count').notNull().default(0),
+    acceptedCount: integer('accepted_count').notNull().default(0),
+    errorCode: text('error_code'),
+    createdAt: at('created_at').notNull(),
+    finishedAt: at('finished_at'),
+  },
+  (t) => [
+    index('generation_jobs_learner_status').on(t.learnerId, t.status),
+    check('generation_jobs_status', inList(t.status, GENERATION_JOB_STATUSES)),
+    check('generation_jobs_request_json', jsonValid(t.requestJson)),
+    check('generation_jobs_ai_call_ids_json', jsonValid(t.aiCallIdsJson)),
+  ],
+);
+
+/** One AI-generated exercise candidate (`gen.<ULID>`), draft until verified (D-104). */
+export const generatedExercises = sqliteTable(
+  'generated_exercises',
+  {
+    id: text('id').primaryKey(),
+    learnerId: learnerId(),
+    jobId: text('job_id')
+      .notNull()
+      .references(() => generationJobs.id),
+    type: text('type').notNull(),
+    difficulty: integer('difficulty').notNull(),
+    /** Lesson that introduces the primary concept (for course-wide generation). */
+    lessonId: text('lesson_id').notNull(),
+    /** Question text and optional code shown to the learner (as in `exercises`). */
+    prompt: text('prompt').notNull(),
+    code: text('code'),
+    estimatedSeconds: integer('estimated_seconds').notNull(),
+    specJson: text('spec_json', { mode: 'json' }).notNull(),
+    publicSpecJson: text('public_spec_json', { mode: 'json' }).notNull(),
+    leakFingerprintsJson: text('leak_fingerprints_json', { mode: 'json' }).notNull(),
+    hintsJson: text('hints_json', { mode: 'json' }).notNull(),
+    explanation: text('explanation').notNull(),
+    /** `[{ conceptId, weight, isPrimary }]`. */
+    conceptsJson: text('concepts_json', { mode: 'json' }).notNull(),
+    /** Misconceptions the generated wrong options/patterns target. */
+    misconceptionIdsJson: text('misconception_ids_json', { mode: 'json' }).notNull().default([]),
+    status: text('status', { enum: GENERATED_EXERCISE_STATUSES }).notNull().default('draft'),
+    /** Verification report (schema, execution, distractors, duplicates). */
+    verificationJson: text('verification_json', { mode: 'json' }).notNull(),
+    dedupeSignature: text('dedupe_signature').notNull(),
+    contentHash: text('content_hash').notNull(),
+    aiCallId: text('ai_call_id').references(() => aiCalls.id),
+    taskVersion: integer('task_version').notNull(),
+    baseVersion: integer('base_version').notNull(),
+    model: text('model'),
+    servedCount: integer('served_count').notNull().default(0),
+    reportCount: integer('report_count').notNull().default(0),
+    createdAt: at('created_at').notNull(),
+    statusChangedAt: at('status_changed_at').notNull(),
+  },
+  (t) => [
+    index('generated_exercises_learner_status_lesson').on(t.learnerId, t.status, t.lessonId),
+    index('generated_exercises_dedupe').on(t.dedupeSignature),
+    check('generated_exercises_status', inList(t.status, GENERATED_EXERCISE_STATUSES)),
+    check('generated_exercises_difficulty', sql`${t.difficulty} BETWEEN 1 AND 5`),
+    check('generated_exercises_estimated_seconds', sql`${t.estimatedSeconds} BETWEEN 5 AND 3600`),
+    check('generated_exercises_spec_json', jsonValid(t.specJson)),
+    check('generated_exercises_public_spec_json', jsonValid(t.publicSpecJson)),
+    check('generated_exercises_leak_fingerprints_json', jsonValid(t.leakFingerprintsJson)),
+    check('generated_exercises_hints_json', jsonValid(t.hintsJson)),
+    check('generated_exercises_concepts_json', jsonValid(t.conceptsJson)),
+    check('generated_exercises_misconception_ids_json', jsonValid(t.misconceptionIdsJson)),
+    check('generated_exercises_verification_json', jsonValid(t.verificationJson)),
+  ],
+);
+
+/** Exercise concepts of generated candidates (same shape as `exercise_concepts`). */
+export const generatedExerciseConcepts = sqliteTable(
+  'generated_exercise_concepts',
+  {
+    exerciseId: text('exercise_id')
+      .notNull()
+      .references(() => generatedExercises.id, { onDelete: 'cascade' }),
+    conceptId: text('concept_id').notNull(),
+    weight: real('weight').notNull(),
+    isPrimary: integer('is_primary').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.exerciseId, t.conceptId] }),
+    index('generated_exercise_concepts_concept').on(t.conceptId),
+    check('generated_exercise_concepts_is_primary', bool(t.isPrimary)),
+    check('generated_exercise_concepts_weight', sql`${t.weight} > 0 AND ${t.weight} <= 1`),
+  ],
+);
+
+/** An AI-generated mock exam (D-104). One in progress per learner (partial unique index). */
+export const mockExams = sqliteTable(
+  'mock_exams',
+  {
+    id: text('id').primaryKey(),
+    learnerId: learnerId(),
+    courseId: text('course_id').notNull(),
+    /** Request conditions: `{ courseId, count, timeLimitSeconds, plan, ... }`. */
+    requestJson: text('request_json', { mode: 'json' }).notNull(),
+    status: text('status', { enum: MOCK_EXAM_STATUSES }).notNull().default('generating'),
+    generationJobId: text('generation_job_id').references(() => generationJobs.id),
+    count: integer('count').notNull(),
+    timeLimitSeconds: integer('time_limit_seconds').notNull(),
+    startedAt: at('started_at'),
+    deadlineAt: at('deadline_at'),
+    completedAt: at('completed_at'),
+    errorCode: text('error_code'),
+    /** Completed summary: total, per-item results, per-concept results, elapsed, timedOut. */
+    resultJson: text('result_json', { mode: 'json' }),
+    createdAt: at('created_at').notNull(),
+  },
+  (t) => [
+    index('mock_exams_learner_status_created').on(t.learnerId, t.status, t.createdAt),
+    uniqueIndex('mock_exams_one_in_progress')
+      .on(t.learnerId)
+      .where(sql`${t.status} = 'in_progress'`),
+    check('mock_exams_status', inList(t.status, MOCK_EXAM_STATUSES)),
+    check('mock_exams_count', sql`${t.count} BETWEEN 10 AND 20`),
+    check('mock_exams_time_limit', sql`${t.timeLimitSeconds} BETWEEN 600 AND 3600`),
+    check('mock_exams_request_json', jsonValid(t.requestJson)),
+    check('mock_exams_result_json', sql`${t.resultJson} IS NULL OR json_valid(${t.resultJson})`),
+  ],
+);
+
+/** Questions of a mock exam, each pointing at a generated exercise (`gen.<ULID>`). */
+export const mockExamItems = sqliteTable(
+  'mock_exam_items',
+  {
+    id: text('id').primaryKey(),
+    mockExamId: text('mock_exam_id')
+      .notNull()
+      .references(() => mockExams.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    exerciseId: text('exercise_id')
+      .notNull()
+      .references(() => generatedExercises.id),
+    status: text('status', { enum: MOCK_EXAM_ITEM_STATUSES }).notNull().default('pending'),
+    /** Last submitted attempt (graded with `engine_applied = 0`; correctness hidden until end). */
+    attemptId: text('attempt_id').references(() => attempts.id),
+  },
+  (t) => [
+    uniqueIndex('mock_exam_items_exam_position').on(t.mockExamId, t.position),
+    index('mock_exam_items_exercise').on(t.exerciseId),
+    index('mock_exam_items_attempt').on(t.attemptId),
+    check('mock_exam_items_status', inList(t.status, MOCK_EXAM_ITEM_STATUSES)),
+    check('mock_exam_items_position', sql`${t.position} >= 0`),
   ],
 );

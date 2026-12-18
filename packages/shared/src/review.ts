@@ -32,8 +32,11 @@ export const MISTAKE_SORTS = ['recent', 'confident'] as const;
 /** Wrong outcomes collected in the notes (data-model.md: `incorrect`, `partial`). */
 export const MISTAKE_OUTCOMES = ['incorrect', 'partial'] as const;
 
-/** Where an attempt was made: a practice set kind, or `inline` (a check in the lesson body). */
-export const attemptContextSchema = z.enum([...PRACTICE_SET_KINDS, 'inline']);
+/**
+ * Where an attempt was made: a practice set kind, `inline` (a check in the lesson body), or
+ * `mock_exam` (an AI-generated mock exam, D-104; attempts have no practice set item).
+ */
+export const attemptContextSchema = z.enum([...PRACTICE_SET_KINDS, 'inline', 'mock_exam']);
 export type AttemptContext = z.infer<typeof attemptContextSchema>;
 
 /** `GET /mistakes` query. */

@@ -6,6 +6,7 @@ import type {
   ExampleDraftList,
 } from '@proginone/shared';
 import type { UserDb } from '@proginone/learner-store/connection';
+import { ensureLearner } from '@proginone/learner-store/learners';
 import {
   deleteCodeDraft,
   getCodeDraft,
@@ -15,6 +16,7 @@ import {
 } from '@proginone/learner-store/code-drafts';
 import { AppError } from '../http/errors.ts';
 import type { ContentAccess } from '../content/content-access.ts';
+import { learnerExercise } from '../content/generated.ts';
 import { learnerContext } from './engine.ts';
 
 const exampleRef = (lessonId: string, exampleId: string) => `${lessonId}#${exampleId}`;
@@ -45,7 +47,8 @@ export class CodeDraftService {
   }
 
   #codeExercise(exerciseId: string): void {
-    const exercise = this.#content.repo.getExercise(exerciseId);
+    const learnerId = ensureLearner(this.#userDb).id;
+    const exercise = learnerExercise(this.#content, this.#userDb.orm, learnerId, exerciseId);
     if (!exercise) {
       throw new AppError('NOT_FOUND', 404, '문제를 찾을 수 없습니다.', {
         details: { id: exerciseId },

@@ -115,7 +115,7 @@ export interface ContentExercise {
   hints: { v: 1; levels: string[] };
   explanation: string;
   estimatedSeconds: number;
-  origin: 'authored' | 'template';
+  origin: 'authored' | 'template' | 'generated';
   contentHash: string;
   concepts: ContentExerciseConcept[];
   /** Misconceptions the exercise's wrong options/patterns point to. */

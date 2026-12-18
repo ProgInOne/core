@@ -1,4 +1,4 @@
-import { and, count, eq, isNull } from 'drizzle-orm';
+import { and, count, eq, inArray, isNull } from 'drizzle-orm';
 import type { Orm } from './connection.ts';
 import {
   answerJson,
@@ -9,7 +9,7 @@ import {
   type GradingJson,
   type RunResultJson,
 } from './json.ts';
-import { forWrite } from './json-io.ts';
+import { forWrite, fromRow } from './json-io.ts';
 import { attempts, exerciseSnapshots, submissions } from './schema.ts';
 
 // attempts, submissions and exercise_snapshots (append-only).
@@ -146,4 +146,22 @@ export function countAppliedStandaloneAttempts(
       )
       .get()?.n ?? 0
   );
+}
+
+/** Outcome and grading verdict of stored attempts (mock exam result assembly). */
+export function attemptResults(
+  orm: Orm,
+  attemptIds: readonly string[],
+): Map<string, { outcome: string; correct: boolean }> {
+  const out = new Map<string, { outcome: string; correct: boolean }>();
+  if (attemptIds.length === 0) return out;
+  for (const row of orm
+    .select({ id: attempts.id, outcome: attempts.outcome, grading: attempts.gradingJson })
+    .from(attempts)
+    .where(inArray(attempts.id, [...attemptIds]))
+    .all()) {
+    const grading = fromRow(gradingJson, row.grading, 'attempts', row.id);
+    out.set(row.id, { outcome: row.outcome, correct: grading.correct });
+  }
+  return out;
 }

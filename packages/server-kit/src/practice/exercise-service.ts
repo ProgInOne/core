@@ -12,6 +12,7 @@ import {
   type SolutionResponse,
 } from '@proginone/shared';
 import type { ContentExercise } from '../content/repository.ts';
+import { learnerExercise } from '../content/generated.ts';
 import { countExerciseScopeAttempts } from '@proginone/learner-store/attempts';
 import type { UserDb } from '@proginone/learner-store/connection';
 import { exerciseStats } from '@proginone/learner-store/exercise-stats';
@@ -25,6 +26,7 @@ import {
 } from '@proginone/learner-store/exercise-records';
 import { ensureLearner, newId } from '@proginone/learner-store/learners';
 import { inActiveAssessment } from '@proginone/learner-store/practice-sets';
+import { mockExamInProgressForExercise } from '@proginone/learner-store/mock-exams';
 import { AppError } from '../http/errors.ts';
 import type { Clock } from '../clock.ts';
 import type { ContentAccess } from '../content/content-access.ts';
@@ -79,7 +81,8 @@ export class ExerciseService {
   }
 
   #exercise(id: string): ContentExercise {
-    const exercise = this.#content.repo.getExercise(id);
+    const learnerId = ensureLearner(this.#userDb).id;
+    const exercise = learnerExercise(this.#content, this.#userDb.orm, learnerId, id);
     if (!exercise) {
       throw new AppError('NOT_FOUND', 404, '문제를 찾을 수 없습니다.', { details: { id } });
     }
@@ -121,6 +124,16 @@ export class ExerciseService {
         what === 'hints'
           ? '단원 평가 중에는 힌트를 볼 수 없습니다. 평가가 끝나면 열려요.'
           : '단원 평가 중에는 정답을 볼 수 없습니다. 평가가 끝나면 열려요.',
+        { details: { exerciseId: scope.exerciseId } },
+      );
+    }
+    if (mockExamInProgressForExercise(orm, scope.learnerId, scope.exerciseId) !== null) {
+      throw new AppError(
+        'EXERCISE_LOCKED_IN_ASSESSMENT',
+        403,
+        what === 'hints'
+          ? '모의고사 진행 중에는 힌트를 볼 수 없습니다. 시험이 끝나면 열려요.'
+          : '모의고사 진행 중에는 정답을 볼 수 없습니다. 시험이 끝나면 열려요.',
         { details: { exerciseId: scope.exerciseId } },
       );
     }
