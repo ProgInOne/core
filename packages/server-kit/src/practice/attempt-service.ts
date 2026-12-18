@@ -198,22 +198,65 @@ export class AttemptService {
    * a `client` run source this is {@link submit}: the browser's run result comes in the request.
    */
   async submitGraded(request: AttemptRequest): Promise<SubmitAttemptResponse> {
-    const { learnerId } = learnerContext(this.#userDb);
-    const found = findItem(this.#userDb.orm, learnerId, request.practiceSetItemId);
-    const exercise = learnerExercise(
-      this.#content,
-      this.#userDb.orm,
-      learnerId,
-      request.exerciseId,
-    );
-    // Anything off about the item is reported by submit(), before any code runs.
-    if (found?.item.exerciseId !== request.exerciseId || !exercise) return this.submit(request);
-    const { spec } = loadSpec(this.#content.language.registry, exercise);
-    const source = this.#sourceOf(exercise, spec);
+    // Validate the item and set before any code runs: closed sets and finished assessment
+    // items must fail fast instead of starting a server toolchain (e.g. a Next.js build).
+    const context = this.#submissionContext(request);
+    const source = this.#sourceOf(context.exercise, context.spec);
     if (source.kind === 'client') return this.submit(request);
     this.#rejectClientRun(source, request.runResult);
-    const run = await this.#serverRun(exercise, source, request.answer);
+    const run = await this.#serverRun(context.exercise, source, request.answer);
     return this.submit(request, run ?? undefined);
+  }
+
+  /**
+   * The item, set, exercise and validated spec of a submission, or the same AppError `submit()`
+   * throws for an invalid context. Shared so a server run never starts for an invalid request.
+   */
+  #submissionContext(request: AttemptRequest) {
+    const orm = this.#userDb.orm;
+    const { learnerId } = learnerContext(this.#userDb);
+    const found = findItem(orm, learnerId, request.practiceSetItemId);
+    const set = found && getSet(orm, learnerId, found.item.practiceSetId);
+    if (!found || !set) {
+      throw new AppError('NOT_FOUND', 404, '연습 항목을 찾을 수 없습니다.', {
+        details: { practiceSetItemId: request.practiceSetItemId },
+      });
+    }
+    const item = found.item;
+    if (item.exerciseId !== request.exerciseId) {
+      throw new AppError('PRACTICE_ITEM_MISMATCH', 400, '이 연습 항목의 문제가 아닙니다.', {
+        details: { expected: item.exerciseId, received: request.exerciseId },
+      });
+    }
+    if (set.row.status !== 'active') {
+      throw new AppError('PRACTICE_SET_CLOSED', 409, '이미 끝난 연습 세트입니다.', {
+        details: { practiceSetId: set.row.id },
+      });
+    }
+    // Assessments take one submission per item (learning-engine.md#단원-평가-세트).
+    if (set.row.kind === 'assessment' && item.status !== 'pending') {
+      throw new AppError(
+        'PRACTICE_ITEM_DONE',
+        409,
+        '단원 평가의 문항은 한 번만 제출할 수 있습니다.',
+        { details: { itemId: item.id, status: item.status } },
+      );
+    }
+    const exercise = learnerExercise(this.#content, orm, learnerId, item.exerciseId);
+    if (!exercise) {
+      throw new AppError('NOT_FOUND', 404, '문제를 찾을 수 없습니다.', {
+        details: { id: item.exerciseId },
+      });
+    }
+    const registry = this.#content.language.registry;
+    const { def, spec } = loadSpec(registry, exercise);
+    const candidate = candidateOf(registry, exercise);
+    if (!candidate) {
+      throw new AppError('EXERCISE_UNSUPPORTED', 500, '이 문제는 채점할 수 없습니다.', {
+        details: { id: exercise.id },
+      });
+    }
+    return { item, set, exercise, registry, def, spec, candidate };
   }
 
   /** The run source of one exercise type (`RunSources` resolves per type and spec). */
@@ -297,49 +340,10 @@ export class AttemptService {
     const { learnerId, dayBoundary } = learnerContext(this.#userDb);
 
     // 1. Validate the context.
-    const found = findItem(orm, learnerId, request.practiceSetItemId);
-    const set = found && getSet(orm, learnerId, found.item.practiceSetId);
-    if (!found || !set) {
-      throw new AppError('NOT_FOUND', 404, '연습 항목을 찾을 수 없습니다.', {
-        details: { practiceSetItemId: request.practiceSetItemId },
-      });
-    }
-    const item = found.item;
-    if (item.exerciseId !== request.exerciseId) {
-      throw new AppError('PRACTICE_ITEM_MISMATCH', 400, '이 연습 항목의 문제가 아닙니다.', {
-        details: { expected: item.exerciseId, received: request.exerciseId },
-      });
-    }
-    if (set.row.status !== 'active') {
-      throw new AppError('PRACTICE_SET_CLOSED', 409, '이미 끝난 연습 세트입니다.', {
-        details: { practiceSetId: set.row.id },
-      });
-    }
-    // Assessments take one submission per item (learning-engine.md#단원-평가-세트).
-    if (set.row.kind === 'assessment' && item.status !== 'pending') {
-      throw new AppError(
-        'PRACTICE_ITEM_DONE',
-        409,
-        '단원 평가의 문항은 한 번만 제출할 수 있습니다.',
-        { details: { itemId: item.id, status: item.status } },
-      );
-    }
-    const exercise = learnerExercise(this.#content, orm, learnerId, item.exerciseId);
-    if (!exercise) {
-      throw new AppError('NOT_FOUND', 404, '문제를 찾을 수 없습니다.', {
-        details: { id: item.exerciseId },
-      });
-    }
-    const registry = this.#content.language.registry;
-    const { def, spec } = loadSpec(registry, exercise);
+    const { item, set, exercise, registry, def, spec, candidate } =
+      this.#submissionContext(request);
     const source = this.#sourceOf(exercise, spec);
     this.#rejectClientRun(source, request.runResult);
-    const candidate = candidateOf(registry, exercise);
-    if (!candidate) {
-      throw new AppError('EXERCISE_UNSUPPORTED', 500, '이 문제는 채점할 수 없습니다.', {
-        details: { id: exercise.id },
-      });
-    }
 
     // 2. Grade with the server-side spec and the run (the client's run result is untrusted).
     const answer = kit(() => registry.parseAnswer(exercise.type, request.answer));
