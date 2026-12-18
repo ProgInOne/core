@@ -92,6 +92,13 @@ export interface LanguageKit<Run = unknown, Plan = unknown> {
   solutionView?: (typeId: string, spec: unknown) => SolutionView | undefined;
   /** The learner's stored answer in the `SolutionView` shape, for the language's types. */
   answerView?: (typeId: string, spec: unknown, answer: unknown) => SolutionView | undefined;
+  /**
+   * Whether a generated exercise candidate (`exercise.generate`, D-104) of this type and validated
+   * spec must pass execution verification before it is served. Defaults to the type's
+   * `requiresRun` (grading needs a run). A type graded without a run may still need it — e.g. a
+   * `find_bug_line` candidate's code and fixed code should actually run.
+   */
+  generatedVerificationNeedsRun?: (typeId: string, spec: unknown) => boolean;
   drafts: {
     /** Exercise types whose answer is editor files (`{ files }`) and keep a server-side draft. */
     exerciseTypes: readonly string[];
