@@ -1,5 +1,20 @@
 # @proginone/server-kit
 
+## 0.18.0
+
+### Minor Changes
+
+- 48c4a61: 서버 실행(`server` RunSource)이 필요한 제출도 항목·세트 검증을 먼저 거칩니다. 종료된 연습 세트나 이미 답한 평가 문항처럼 `submit()`이 거부할 요청은 이제 서버 코드 러너(예: Next.js 컨테이너 빌드)를 시작하지 않고 바로 같은 4xx 오류를 돌려줍니다. 유효한 제출의 채점·기록 동작은 그대로입니다.
+
+### Patch Changes
+
+- @proginone/ai@0.18.0
+  - @proginone/content-schema@0.18.0
+  - @proginone/exercise-core@0.18.0
+  - @proginone/learner-store@0.18.0
+  - @proginone/learning-engine@0.18.0
+  - @proginone/shared@0.18.0
+
 ## 0.17.0
 
 ### Minor Changes
