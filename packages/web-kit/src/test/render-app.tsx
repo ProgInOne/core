@@ -176,6 +176,7 @@ function testRouteTree() {
       beforeLoad: dashboardBeforeLoad,
       component: DashboardScreen,
     }),
+    page('/extra-nav', placeholder('언어 화면')),
     page('/courses', CourseListScreen),
     page('/courses/$courseId', () => <CourseScreen courseId={useParam('courseId')} />),
     page('/concepts/$conceptId', () => <ConceptScreen conceptId={useParam('conceptId')} />),

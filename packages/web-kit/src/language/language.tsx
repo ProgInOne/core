@@ -224,6 +224,12 @@ export interface ShortcutItem {
 
 /** App-specific additions to shared screens. */
 export interface WebKitExtensions {
+  /**
+   * Top navigation destinations of this app only (e.g. JavaScript "모의고사"), listed in
+   * `AppHeader` after 대시보드 · 과정 · 복습 in both the inline nav and the narrow-screen menu.
+   * The route file stays in the app.
+   */
+  navItems?: readonly { to: string; label: string }[];
   /** Settings sections of this app only (e.g. Go "Go 실행 환경"), listed after "AI". */
   settingsMenu?: readonly { to: string; label: string }[];
   /** Shortcut lines added to a group of the help dialog, by group title ("학습 화면", "문제"…). */
