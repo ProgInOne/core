@@ -7,6 +7,7 @@ import { dashboardQuery } from '../api/queries.ts';
 import { AIStatusIndicator } from '../ai/AIStatusIndicator.tsx';
 import { HeaderGoal } from '../goals/HeaderGoal.tsx';
 import { ThemeToggleButton, ThemeToggleMenuItem } from '../settings/ThemeToggle.tsx';
+import { useWebLanguage } from '../language/language.tsx';
 import { useAppIdentity } from './identity.tsx';
 import { Logo } from './Logo.tsx';
 
@@ -22,14 +23,16 @@ const menuLink =
   'hover:bg-hover hover:text-fg aria-[current=page]:bg-selected aria-[current=page]:font-bold ' +
   'aria-[current=page]:text-heading';
 
-/** 대시보드 · 과정 · 복습, shared by the inline nav and the narrow-screen menu. */
+/** 대시보드 · 과정 · 복습 and the app's own destinations, shared by the inline nav and the menu. */
 function NavLinks({
   className,
   due,
+  items,
   onNavigate,
 }: {
   className: string;
   due: number;
+  items: readonly { to: string; label: string }[];
   onNavigate?: () => void;
 }) {
   return (
@@ -66,6 +69,17 @@ function NavLinks({
           </span>
         )}
       </Link>
+      {items.map((item) => (
+        <Link
+          key={item.to}
+          to={item.to}
+          className={className}
+          activeProps={{ 'aria-current': 'page' }}
+          onClick={onNavigate}
+        >
+          {item.label}
+        </Link>
+      ))}
     </>
   );
 }
@@ -81,6 +95,7 @@ function NavLinks({
  */
 export function AppHeader() {
   const { displayName } = useAppIdentity();
+  const navItems = useWebLanguage().extensions.navItems ?? [];
   const navigate = useNavigate();
   const due = useQuery(dashboardQuery).data?.reviewDueCount ?? 0;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -115,7 +130,7 @@ export function AppHeader() {
           <Logo label={`${displayName} 대시보드`} />
         </Link>
         <nav className="hidden h-full gap-1 md:flex" aria-label="주 메뉴">
-          <NavLinks className={navLink} due={due} />
+          <NavLinks className={navLink} due={due} items={navItems} />
         </nav>
         <div className="ml-auto flex min-w-0 items-center gap-2 md:gap-3">
           <HeaderGoal />
@@ -170,6 +185,7 @@ export function AppHeader() {
                 <NavLinks
                   className={menuLink}
                   due={due}
+                  items={navItems}
                   onNavigate={() => {
                     setMenuOpen(false);
                   }}
