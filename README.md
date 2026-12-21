@@ -44,6 +44,7 @@ pnpm check   # lint, 포맷, 타입, 테스트, 문서 링크, 빌드, 패키지
 ## 문서
 
 - [문서 지도](/docs/README.md)
+- [플랫폼 변경·기능 현황](/docs/platform-changes.md): 앱 에이전트가 작업 시작 전에 확인하는 공통 기능 채택 상태
 - [기여 가이드](/CONTRIBUTING.md): 브랜치, 커밋, 변경 파일(changeset), 언어 저장소와 함께 고치기
 - [릴리스와 배포](/docs/guides/release.md)
 - [언어 저장소에서 쓰기](/docs/guides/consuming.md)
