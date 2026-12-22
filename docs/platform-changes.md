@@ -30,8 +30,8 @@ JavaScript·Go·React Next 앱이 공통 패키지(`@proginone/*`) 변화와 다
 | 앱 | 저장소 | 표시 이름 · 포트 | 쓰는 공통 패키지 (2026-12-22) |
 |---|---|---|---|
 | JavaScript | [`ProgInOne/javascript`](https://github.com/ProgInOne/javascript) | ProgInOne · 4310 | `^0.19.0` |
-| Go | [`ProgInOne/go`](https://github.com/ProgInOne/go) | ProgInOne Go · 4311 | `^0.17.0` (core `0.18.0` 미적용) |
-| React Next | [`ProgInOne/react-next`](https://github.com/ProgInOne/react-next) | ProgInOne React Next · 4320 | `^0.18.0` |
+| Go | [`ProgInOne/go`](https://github.com/ProgInOne/go) | ProgInOne Go · 4311 | `^0.17.0` (core `0.18.0`·`0.19.0` 미적용, 다음 올림 때 함께) |
+| React Next | [`ProgInOne/react-next`](https://github.com/ProgInOne/react-next) | ProgInOne React Next · 4320 | `^0.18.0` (core `0.19.0` 미적용) |
 | 공통 | [`ProgInOne/core`](https://github.com/ProgInOne/core) | — | 최신 정식 `v0.19.0` |
 
 - 버전은 각 앱의 `apps/web/package.json`·`apps/server/package.json`·`tools/content-cli/package.json` 중 대표 값을 적습니다.
@@ -50,7 +50,7 @@ JavaScript·Go·React Next 앱이 공통 패키지(`@proginone/*`) 변화와 다
 | F-06 | 생성 문제 실행 검증 대상 훅 `LanguageKit.generatedVerificationNeedsRun` | 0.17.0 | 적용 — `find_bug_line`에 켬 ([#84](https://github.com/ProgInOne/javascript/pull/84)) | 미적용 (F-05와 함께) | 적용 ([#26](https://github.com/ProgInOne/react-next/pull/26)) | 없으면 유형의 `requiresRun`을 씀. 채점에 실행이 필요 없는 유형(예: `find_bug_line`)도 생성 코드를 실행해 검증하려면 훅을 구현 |
 | F-07 | 모의고사 조건 미달 경고 대화상자와 AI 사용량 새로 읽기(`AiUsageSync`, availability 30초·포커스 재조회) | 0.16.0 (core 변경 없음) | 적용 ([#85](https://github.com/ProgInOne/javascript/pull/85)) | 미적용 | 적용 ([#26](https://github.com/ProgInOne/react-next/pull/26)) | 만들기 버튼은 열어 두고 누를 때 최신 사용량을 다시 읽어 조건이 안 되면 사유를 대화상자로 보여 줌. `aiStatusKey` 캐시를 30초마다·창 포커스 시 `GET /ai/status`로 갱신(이미 연결된 `ready`/`rate_limited`일 때만). AI 설정·머리글 표시가 같은 캐시를 쓰므로 적용하면 사용량 표시가 최신으로 유지됨. [AI 시스템](https://github.com/ProgInOne/javascript/blob/develop/docs/design/ai-system.md) |
 | F-08 | 서버 실행 제출 전 컨텍스트 검증과 선택적 `useItemRuntime`(미리보기 런타임) | 0.18.0 | 해당 없음 (브라우저 실행) | 미적용 — 0.18.0 올림 시 제출 전 검증 포함, 미리보기 런타임은 선택(Go 렌더러가 직접 실행) | 적용 ([#24](https://github.com/ProgInOne/react-next/pull/24), [#25](https://github.com/ProgInOne/react-next/pull/25), D-024) | `server` 실행 앱이 미리보기·실행 버튼·튜터용 런타임을 붙이고, 제출 전 항목·세트 검증을 먼저 거쳐 거부될 요청은 컨테이너를 시작하지 않음 |
-| F-09 | 상단 메뉴 확장점(web-kit `AppHeader`의 `navItems`) | 0.19.0 ([#86](https://github.com/ProgInOne/core/pull/86)) | 적용 — 모의고사 링크 ([#87](https://github.com/ProgInOne/javascript/pull/87)) | 미적용 (필요할 때) | 미적용 (필요할 때) | 앱이 `WebKitExtensions.navItems`로 `{ to, label }` 항목을 넘기면 `AppHeader`가 대시보드·과정·복습 다음에 넣음(넓은 화면 인라인 메뉴·좁은 화면 메뉴 둘 다, 하위 경로에서도 현재 항목). 머리글이 바뀌므로 각 앱의 시각 회귀 기준선을 다시 만듦 |
+| F-09 | 상단 메뉴 확장점(web-kit `AppHeader`의 `navItems`) | 0.19.0 ([#86](https://github.com/ProgInOne/core/pull/86)) | 적용 — 모의고사 링크 ([#87](https://github.com/ProgInOne/javascript/pull/87)) | 미적용 — 0.19.0 올림 시 추가 가능 | 미적용 — 0.19.0 올림 시 모의고사 메뉴 추가 가능 | 앱이 `WebKitExtensions.navItems`로 `{ to, label }` 항목을 넘기면 `AppHeader`가 대시보드·과정·복습 다음에 넣음(넓은 화면 인라인 메뉴·좁은 화면 메뉴 둘 다, 하위 경로에서도 현재 항목). 머리글이 바뀌므로 각 앱의 시각 회귀 기준선을 다시 만듦 |
 
 ## core 릴리스별 앱 할 일
 
@@ -65,7 +65,7 @@ JavaScript·Go·React Next 앱이 공통 패키지(`@proginone/*`) 변화와 다
 | `0.16.0` | 2026-12-18 | AI 생성 모의고사 기반 ([#74](https://github.com/ProgInOne/core/pull/74)) | `MockExamService` 배선, `generated-exercises` 실행 계획·판정 확장, 모의고사 화면·검증 핸드셰이크 (F-05·F-07) | JS [#83](https://github.com/ProgInOne/javascript/pull/83) · [#85](https://github.com/ProgInOne/javascript/pull/85) · Go 미적용 · React Next [#26](https://github.com/ProgInOne/react-next/pull/26) |
 | `0.17.0` | 2026-12-18 | 생성 문제 실행 검증 대상 훅 ([#77](https://github.com/ProgInOne/core/pull/77)) | 모의고사를 켠 앱은 `generatedVerificationNeedsRun` 구현 (F-06) | JS [#84](https://github.com/ProgInOne/javascript/pull/84) · Go 미적용 · React Next [#26](https://github.com/ProgInOne/react-next/pull/26) |
 | `0.18.0` | 2026-12-18 | 서버 실행 제출 전 컨텍스트 검증·미리보기 런타임 ([#80](https://github.com/ProgInOne/core/pull/80), [#81](https://github.com/ProgInOne/core/pull/81)) | `server` 실행 앱은 `useItemRuntime`과 resolver를 연결 (F-08) | React Next [#24](https://github.com/ProgInOne/react-next/pull/24) · [#25](https://github.com/ProgInOne/react-next/pull/25) · JS 해당 없음 · Go 미적용(0.18.0 올림 시 제출 전 검증 포함, 미리보기 런타임은 선택) |
-| `0.19.0` | 2026-12-22 | `AppHeader` 앱 메뉴 확장 `navItems` ([#86](https://github.com/ProgInOne/core/pull/86)) | 앱 전용 상단 메뉴 항목을 `WebKitExtensions.navItems`로 넘김 (F-09). 머리글 시각 회귀 기준선 재생성 | JS [#87](https://github.com/ProgInOne/javascript/pull/87) · Go 미적용(필요할 때) · React Next 미적용(필요할 때) |
+| `0.19.0` | 2026-12-22 | `AppHeader` 앱 메뉴 확장 `navItems` ([#86](https://github.com/ProgInOne/core/pull/86)) | 앱 전용 상단 메뉴 항목을 `WebKitExtensions.navItems`로 넘김 (F-09). 머리글 시각 회귀 기준선 재생성 | JS [#87](https://github.com/ProgInOne/javascript/pull/87) · Go 미적용(다음 올림 때 0.18·0.19 함께) · React Next 미적용(0.19.0 올림 시) |
 
 ## 앱별 고유 기능(참고)
 
