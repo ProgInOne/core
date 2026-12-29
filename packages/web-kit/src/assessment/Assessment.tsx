@@ -361,6 +361,21 @@ export function AssessmentResultView({
                   </summary>
                   <div className="assessment-item__body">
                     <Markdown text={item.prompt} />
+                    <h3 className="assessment-item__label">내 답</h3>
+                    {item.status === 'skipped' ? (
+                      <p className="m-0 text-fg-secondary">답하지 않고 건너뛴 문제예요.</p>
+                    ) : item.answer.kind === 'none' ? (
+                      <p className="m-0 text-fg-secondary">
+                        이 답은 지금 화면에서 보여 줄 수 없어요.
+                      </p>
+                    ) : (
+                      <div
+                        className="mistake-detail__answer set-review__answer"
+                        data-outcome={outcomeOf(item)}
+                      >
+                        <SolutionContent solution={item.answer} />
+                      </div>
+                    )}
                     {item.solution.kind !== 'none' && (
                       <>
                         <h3 className="assessment-item__label">정답</h3>
