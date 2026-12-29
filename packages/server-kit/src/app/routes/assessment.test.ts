@@ -224,9 +224,17 @@ describe('POST /attempts (assessment)', () => {
     expect(tf).toMatchObject({ correct: false, outcome: 'incorrect', status: 'answered' });
     expect(tf?.explanation).toBe(`${ASSESS.commentL3} 해설`);
     expect(tf?.solution.kind).toBe('text');
+    // The learner's final answer is revealed in the reference view shape (학습자 답 그대로).
+    expect(tf?.answer).toEqual({ kind: 'text', text: '참이라고 답했어요.' });
     expect(tf?.misconceptions.map((m) => m.id)).toEqual(['demo.mc.print-returns']);
     const mcq = result?.items.find((i) => i.exerciseId === ASSESS.statementL2);
-    expect(mcq).toMatchObject({ correct: true, solution: { kind: 'choice', choiceId: 'b' } });
+    expect(mcq).toMatchObject({
+      correct: true,
+      answer: { kind: 'choice', choiceId: 'b' },
+      solution: { kind: 'choice', choiceId: 'b' },
+    });
+    const wrongMcq = result?.items.find((i) => i.exerciseId === ASSESS.commentL2);
+    expect(wrongMcq).toMatchObject({ correct: false, answer: { kind: 'choice', choiceId: 'a' } });
 
     const view = practiceSetViewSchema.parse(
       (await ctx.call('GET', `/practice-sets/${set.id}`)).json,
@@ -259,6 +267,7 @@ describe('POST /attempts (assessment)', () => {
       status: 'skipped',
       outcome: null,
       correct: false,
+      answer: { kind: 'none' },
     });
     expect(ctx.userDb.sqlite.prepare('SELECT status FROM lesson_progress').get()).toEqual({
       status: 'completed',
