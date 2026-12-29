@@ -55,6 +55,10 @@ const result: AssessmentResult = {
     correct: i === 0,
     misconceptions: i === 0 ? [] : [{ id: 'js.mc.x', title: '출력을 반환으로 착각함' }],
     explanation: `해설 ${i + 1}: 콘솔에 보여 줘요.`,
+    answer:
+      i === 0
+        ? { kind: 'choice' as const, choiceId: 'a', text: '화면에 글자를 출력한다' }
+        : { kind: 'choice' as const, choiceId: 'b', text: '값을 저장한다' },
     solution: { kind: 'choice' as const, choiceId: 'a', text: '화면에 글자를 출력한다' },
   })),
   concepts: [{ concept, total: 2, correct: 1 }],
@@ -205,6 +209,9 @@ describe('unit assessment', () => {
     expect(screen.getByText('2문항 중 1문항 정답')).toBeVisible();
     expect(screen.getByText('통과 기준 미달')).toBeVisible();
     expect(screen.getByText('해설 2: 콘솔에 보여 줘요.')).toBeVisible();
+    // Both items show the learner's answer; the wrong item is open with the wrong choice text.
+    expect(screen.getAllByRole('heading', { name: '내 답' })).toHaveLength(2);
+    expect(screen.getByText('값을 저장한다')).toBeVisible();
     expect(screen.getByText('출력을 반환으로 착각함', { exact: false })).toBeVisible();
     expect(screen.getByRole('button', { name: /튜터/ })).not.toHaveAttribute('aria-disabled');
 

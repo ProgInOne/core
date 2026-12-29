@@ -9,6 +9,7 @@ import type {
 } from '@proginone/shared';
 import type { ContentRepository } from '../content/repository.ts';
 import type { PracticeResultJson } from '@proginone/learner-store/json';
+import { loadSubmissions } from '@proginone/learner-store/review-history';
 import {
   appliedItemAttempts,
   listItems,
@@ -18,7 +19,7 @@ import {
 import type { Orm } from '@proginone/learner-store/connection';
 import { attempts as attemptsTable } from '@proginone/learner-store/schema';
 import { loadSpec } from './kit.ts';
-import { solutionView } from './solution-view.ts';
+import { answerView, solutionView } from './solution-view.ts';
 
 /** Missed concepts offered to the weakness set after an assessment (its request maximum). */
 const WEAKNESS_SUGGESTION_MAX = 5;
@@ -121,6 +122,7 @@ function assessmentView(
           .where(inArray(attemptsTable.id, [...finals.keys()]))
           .all();
   const byItem = new Map(rows.map((r) => [finals.get(r.id) ?? '', r]));
+  const submissions = loadSubmissions(orm, [...finals.keys()]);
   const misconceptionIds = rows.flatMap((r) => (r.misconceptionIds as string[] | null) ?? []);
   const misconceptions = repo.getMisconceptions(misconceptionIds);
   const conceptIds = [
@@ -140,13 +142,19 @@ function assessmentView(
       const attempt = item.status === 'answered' ? byItem.get(item.id) : undefined;
       const ids = (attempt?.misconceptionIds as string[] | null) ?? [];
       let solution: AssessmentResult['items'][number]['solution'] = { kind: 'none' };
+      let answer: AssessmentResult['items'][number]['answer'] = { kind: 'none' };
       if (exercise) {
         try {
-          solution = solutionView(
-            repo.language,
-            exercise.type,
-            loadSpec(repo.language.registry, exercise).spec,
-          );
+          const { spec } = loadSpec(repo.language.registry, exercise);
+          solution = solutionView(repo.language, exercise.type, spec);
+          const submission = attempt ? submissions.get(attempt.id) : undefined;
+          if (submission) {
+            try {
+              answer = answerView(repo.language, exercise.type, spec, submission.answer);
+            } catch {
+              // An answer stored under an older type version stays unshown (`none`).
+            }
+          }
         } catch {
           // An exercise whose spec no longer validates keeps its slot without an answer.
         }
@@ -164,6 +172,7 @@ function assessmentView(
         correct: attempt?.outcome === 'correct',
         misconceptions: ids.map((id) => ({ id, title: misconceptions.get(id)?.title ?? id })),
         explanation: exercise?.explanation ?? '',
+        answer,
         solution,
       };
     }),

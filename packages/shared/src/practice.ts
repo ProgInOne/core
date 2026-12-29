@@ -312,6 +312,8 @@ export const assessmentResultItemSchema = z.object({
   /** Misconceptions the answer suggested. */
   misconceptions: z.array(z.object({ id: z.string(), title: z.string() })),
   explanation: z.string(),
+  /** The learner's final answer in the reference answer's shape (`none` when skipped or unavailable). */
+  answer: solutionViewSchema,
   solution: solutionViewSchema,
 });
 export type AssessmentResultItem = z.infer<typeof assessmentResultItemSchema>;
