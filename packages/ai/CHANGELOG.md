@@ -1,5 +1,12 @@
 # @proginone/ai
 
+## 0.20.0
+
+### Patch Changes
+
+- Updated dependencies [9b89c6b]
+  - @proginone/shared@0.20.0
+
 ## 0.19.0
 
 ### Patch Changes
