@@ -1,5 +1,11 @@
 # @proginone/content-kit
 
+## 0.21.0
+
+### Patch Changes
+
+- @proginone/content-schema@0.21.0
+
 ## 0.20.0
 
 ### Patch Changes

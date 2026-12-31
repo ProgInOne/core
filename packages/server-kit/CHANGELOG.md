@@ -1,5 +1,17 @@
 # @proginone/server-kit
 
+## 0.21.0
+
+### Patch Changes
+
+- Updated dependencies [07083fe]
+  - @proginone/learning-engine@0.21.0
+  - @proginone/learner-store@0.21.0
+  - @proginone/ai@0.21.0
+  - @proginone/content-schema@0.21.0
+  - @proginone/exercise-core@0.21.0
+  - @proginone/shared@0.21.0
+
 ## 0.20.0
 
 ### Minor Changes
