@@ -4,7 +4,7 @@ import type { ExerciseCategory, ExerciseOrigin, FsrsPort, Importance } from './t
  * Version of the formulas and coefficients. Bump it (and record it in CHANGELOG.md) whenever a
  * coefficient or rule changes; every stored result carries the version that computed it.
  */
-export const ENGINE_VERSION = '1.5.0';
+export const ENGINE_VERSION = '1.6.0';
 
 /** Weights for the correct (`o ≥ 0.5`) and incorrect branch of a factor. */
 export interface BranchWeights {
@@ -93,6 +93,8 @@ export interface EngineConfig {
     /** Target difficulty of review items: `clamp(maxDifficultyCorrect, min, max)`. */
     readonly minDifficulty: number;
     readonly maxDifficulty: number;
+    /** Days a variant group is avoided in review sets when another candidate is available. */
+    readonly repeatBlockDays: number;
   };
   readonly practice: {
     /** First lesson set size by lesson importance. */
@@ -305,6 +307,7 @@ export const defaultEngineConfig: EngineConfig = {
     extraItemBelowEffective: 60,
     minDifficulty: 2,
     maxDifficulty: 4,
+    repeatBlockDays: 30,
   },
   practice: {
     lessonSetSize: { minor: 8, standard: 14, core: 22 },

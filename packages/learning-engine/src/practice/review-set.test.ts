@@ -131,6 +131,79 @@ describe('buildReviewSet', () => {
     ]);
   });
 
+  describe('variant group rotation (D-105)', () => {
+    const DAY = 86_400_000;
+    const candidate = (
+      id: string,
+      type: string,
+      category: ExerciseCategory,
+      difficulty: Difficulty,
+    ): ExerciseCandidate => ({
+      id,
+      type,
+      category,
+      difficulty,
+      estimatedSeconds: 60,
+      variantGroupKey: id,
+      origin: 'authored',
+      concepts: [{ conceptId: 'm1.a', weight: 1, isPrimary: true }],
+    });
+    const l4 = candidate('m1.a.l4', 'fix_bug', 'production', 4);
+    const l2 = candidate('m1.a.l2', 'predict_output', 'recall', 2);
+    const l1 = candidate('m1.a.l1', 'mcq_single', 'recognition', 1);
+    const pool: ExerciseCandidate[] = [l4, l2, l1];
+    const pick = (lastSeenAtByGroup: Record<string, number>, now = T0, candidates = pool) =>
+      buildReviewSet(deps, {
+        ...request(),
+        entries: [entry('m1.a')],
+        concepts: [concept('m1.a', 'm1', 4)],
+        candidates,
+        lastSeenAtByGroup,
+        now,
+      }).items.map((i) => i.exerciseId);
+
+    it('skips a recently served hard group when another candidate exists', () => {
+      // The L4 exercise was served 10 days ago; even though target difficulty is 4, the older
+      // in-range L2 exercise is chosen instead.
+      expect(
+        pick({
+          'm1.a.l4': T0 - 10 * DAY,
+          'm1.a.l2': T0 - 40 * DAY,
+          'm1.a.l1': T0 - 20 * DAY,
+        }),
+      ).toEqual(['m1.a.l2']);
+    });
+
+    it('prefers an unseen exercise over an older-served hard one, even out of range', () => {
+      expect(pick({ 'm1.a.l4': T0 - 40 * DAY })).toEqual(['m1.a.l2']);
+      expect(pick({ 'm1.a.l4': T0 - 40 * DAY }, T0, [l4, l1])).toEqual(['m1.a.l1']);
+    });
+
+    it('falls back to the least recently served group when every candidate is recent', () => {
+      expect(
+        pick({
+          'm1.a.l4': T0 - 5 * DAY,
+          'm1.a.l2': T0 - 10 * DAY,
+          'm1.a.l1': T0 - 20 * DAY,
+        }),
+      ).toEqual(['m1.a.l1']);
+      expect(pick({ 'm1.a.l4': T0 - 5 * DAY }, T0, [l4])).toEqual(['m1.a.l4']);
+    });
+
+    it('rotates through the concept pool across spaced reviews', () => {
+      const lastSeen: Record<string, number> = {};
+      const picks: string[] = [];
+      for (let n = 0; n < 4; n++) {
+        const now = T0 + n * 10 * DAY;
+        const [id] = pick(lastSeen, now);
+        if (id === undefined) throw new Error('no pick');
+        picks.push(id);
+        lastSeen[id] = now;
+      }
+      expect(picks).toEqual(['m1.a.l4', 'm1.a.l2', 'm1.a.l1', 'm1.a.l4']);
+    });
+  });
+
   it('scenario 23: is deterministic for the same seed and independent of input order', () => {
     const req = request();
     const a = buildReviewSet(deps, req);

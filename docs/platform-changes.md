@@ -4,7 +4,7 @@ JavaScript·Go·React Next 앱이 공통 패키지(`@proginone/*`) 변화와 다
 어떤 기능이 있어야 하는지, 어느 앱에 반영됐는지, 공통 패키지 버전을 올릴 때 앱이 무엇을 해야 하는지만 적습니다.
 결정의 이유와 세부 설계는 각 저장소의 결정 기록·설계 문서·변경 이력을 링크합니다.
 
-- 최종 수정: 2026-12-22 (core `v0.19.0` 기준)
+- 최종 수정: 2026-12-30 (core `v0.20.0` 기준)
 - 작성 규칙: [문서 작성 규칙](https://github.com/ProgInOne/javascript/blob/develop/docs/documentation-style.md)
 
 ## 읽는 법
@@ -27,12 +27,12 @@ JavaScript·Go·React Next 앱이 공통 패키지(`@proginone/*`) 변화와 다
 
 ## 앱과 공통 패키지
 
-| 앱 | 저장소 | 표시 이름 · 포트 | 쓰는 공통 패키지 (2026-12-22) |
+| 앱 | 저장소 | 표시 이름 · 포트 | 쓰는 공통 패키지 (2026-12-30) |
 |---|---|---|---|
-| JavaScript | [`ProgInOne/javascript`](https://github.com/ProgInOne/javascript) | ProgInOne · 4310 | `^0.19.0` |
-| Go | [`ProgInOne/go`](https://github.com/ProgInOne/go) | ProgInOne Go · 4311 | `^0.19.0` |
-| React Next | [`ProgInOne/react-next`](https://github.com/ProgInOne/react-next) | ProgInOne React Next · 4320 | `^0.19.0` |
-| 공통 | [`ProgInOne/core`](https://github.com/ProgInOne/core) | — | 최신 정식 `v0.19.0` |
+| JavaScript | [`ProgInOne/javascript`](https://github.com/ProgInOne/javascript) | ProgInOne · 4310 | `^0.20.0` |
+| Go | [`ProgInOne/go`](https://github.com/ProgInOne/go) | ProgInOne Go · 4311 | `^0.20.0` |
+| React Next | [`ProgInOne/react-next`](https://github.com/ProgInOne/react-next) | ProgInOne React Next · 4320 | `^0.20.0` |
+| 공통 | [`ProgInOne/core`](https://github.com/ProgInOne/core) | — | 최신 정식 `v0.20.0` |
 
 - 버전은 각 앱의 `apps/web/package.json`·`apps/server/package.json`·`tools/content-cli/package.json` 중 대표 값을 적습니다.
 - 공통 패키지 버전을 올린 앱은 이 표의 자기 행과 위 기능 표의 해당 상태를 함께 갱신합니다.
@@ -43,14 +43,15 @@ JavaScript·Go·React Next 앱이 공통 패키지(`@proginone/*`) 변화와 다
 | ID | 기능 | 필요 core | JavaScript | Go | React Next | 설명·근거 |
 |---|---|---|---|---|---|---|
 | F-01 | 콘텐츠 도구를 `@proginone/content-kit`으로 전환 | 0.12.0 | 적용 ([#75](https://github.com/ProgInOne/javascript/pull/75)) | 적용 ([#63](https://github.com/ProgInOne/go/pull/63)) | 적용 (처음부터 `content-kit` 사용) | `content-cli`에 남기는 것은 언어 묶음(`ContentLanguageKit`)과 실행 검증뿐. [언어 저장소에서 쓰기](/docs/guides/consuming.md) |
-| F-02 | 템플릿 엔진 seed를 64비트 `bigint`으로 주고받기 | 0.13.0 | 적용 — 16진 문자열 어댑터 제거 ([#77](https://github.com/ProgInOne/javascript/pull/77)) | 적용 — 별도 어댑터 없음(`content-kit` `^0.19.0`) | 적용 — 별도 어댑터 없음(`content-kit` `^0.19.0`) | `TemplateEngine`의 `sampleSeeds`·`instantiateTemplate`이 `bigint`을 받음. 변형 ID·기대값 해시 유지 |
+| F-02 | 템플릿 엔진 seed를 64비트 `bigint`으로 주고받기 | 0.13.0 | 적용 — 16진 문자열 어댑터 제거 ([#77](https://github.com/ProgInOne/javascript/pull/77)) | 적용 — 별도 어댑터 없음(`content-kit` `^0.20.0`) | 적용 — 별도 어댑터 없음(`content-kit` `^0.20.0`) | `TemplateEngine`의 `sampleSeeds`·`instantiateTemplate`이 `bigint`을 받음. 변형 ID·기대값 해시 유지 |
 | F-03 | 문제 유형별 실행 방식 resolver(`LanguageKit.runSource`, `WebLanguageKit.run`) | 0.14.0 | 해당 없음 (브라우저 실행 하나) | 해당 없음 (`go-runner` 하나) | 적용 ([#24](https://github.com/ProgInOne/react-next/pull/24), D-024) | 한 앱에서 `client`/`server` 실행 유형을 섞을 때 resolver를 넘김. 기존 단일 `RunSource`/`run` 값도 그대로 동작 |
-| F-04 | 다시 맞힌 문제의 숙련도 가중치만 ×0.7(`W_retry`, `ENGINE_VERSION` 1.5.0) | 0.15.0 | 적용 ([#81](https://github.com/ProgInOne/javascript/pull/81), D-103) | 적용 — `^0.15.0` 이상 ([#67](https://github.com/ProgInOne/go/pull/67)) | 적용 — `^0.19.0` | core 의존성만 올리면 자동 적용. 앱 결정 기록과 `learning-engine.md`의 워크드 예제·표를 core `0.15.0` 값으로 갱신. [AI·학습 설계](https://github.com/ProgInOne/javascript/blob/develop/docs/design/learning-engine.md) |
+| F-04 | 다시 맞힌 문제의 숙련도 가중치만 ×0.7(`W_retry`, `ENGINE_VERSION` 1.5.0) | 0.15.0 | 적용 ([#81](https://github.com/ProgInOne/javascript/pull/81), D-103) | 적용 — `^0.15.0` 이상 ([#67](https://github.com/ProgInOne/go/pull/67)) | 적용 — `^0.20.0` | core 의존성만 올리면 자동 적용. 앱 결정 기록과 `learning-engine.md`의 워크드 예제·표를 core `0.15.0` 값으로 갱신. [AI·학습 설계](https://github.com/ProgInOne/javascript/blob/develop/docs/design/learning-engine.md) |
 | F-05 | AI 생성 모의고사 기반(생성·검증·시험·결과, `MockExamService`·`/mock-exams`) | 0.16.0 | 적용 ([#83](https://github.com/ProgInOne/javascript/pull/83), [#85](https://github.com/ProgInOne/javascript/pull/85)) | 적용 ([#72](https://github.com/ProgInOne/go/pull/72)) — 서버 실행(`go-runner`) 검증 | 적용 ([#26](https://github.com/ProgInOne/react-next/pull/26)) | 앱 할 일: `MockExamService` 배선, `generated-exercises` 실행 계획·판정 확장 라우트, 모의고사 화면과 생성 문제 검증 핸드셰이크. 결과는 숙련도·FSRS·단원 진도에 반영하지 않음. [D-104](https://github.com/ProgInOne/javascript/blob/develop/docs/decisions.md), [AI 시스템](https://github.com/ProgInOne/javascript/blob/develop/docs/design/ai-system.md) |
 | F-06 | 생성 문제 실행 검증 대상 훅 `LanguageKit.generatedVerificationNeedsRun` | 0.17.0 | 적용 — `find_bug_line`에 켬 ([#84](https://github.com/ProgInOne/javascript/pull/84)) | 적용 — `find_bug_line`에 켬 ([#72](https://github.com/ProgInOne/go/pull/72)) | 적용 ([#26](https://github.com/ProgInOne/react-next/pull/26)) | 없으면 유형의 `requiresRun`을 씀. 채점에 실행이 필요 없는 유형(예: `find_bug_line`)도 생성 코드를 실행해 검증하려면 훅을 구현 |
 | F-07 | 모의고사 조건 미달 경고 대화상자와 AI 사용량 새로 읽기(`AiUsageSync`, availability 30초·포커스 재조회) | 0.16.0 (core 변경 없음) | 적용 ([#85](https://github.com/ProgInOne/javascript/pull/85)) | 적용 ([#72](https://github.com/ProgInOne/go/pull/72)) | 적용 ([#26](https://github.com/ProgInOne/react-next/pull/26)) | 만들기 버튼은 열어 두고 누를 때 최신 사용량을 다시 읽어 조건이 안 되면 사유를 대화상자로 보여 줌. `aiStatusKey` 캐시를 30초마다·창 포커스 시 `GET /ai/status`로 갱신(이미 연결된 `ready`/`rate_limited`일 때만). AI 설정·머리글 표시가 같은 캐시를 쓰므로 적용하면 사용량 표시가 최신으로 유지됨. [AI 시스템](https://github.com/ProgInOne/javascript/blob/develop/docs/design/ai-system.md) |
 | F-08 | 서버 실행 제출 전 컨텍스트 검증과 선택적 `useItemRuntime`(미리보기 런타임) | 0.18.0 | 해당 없음 (브라우저 실행) | 적용 ([#71](https://github.com/ProgInOne/go/pull/71)) — 0.18.0 올림으로 제출 전 검증 포함, 미리보기 런타임은 선택(Go 렌더러가 직접 실행) | 적용 ([#24](https://github.com/ProgInOne/react-next/pull/24), [#25](https://github.com/ProgInOne/react-next/pull/25), D-024) | `server` 실행 앱이 미리보기·실행 버튼·튜터용 런타임을 붙이고, 제출 전 항목·세트 검증을 먼저 거쳐 거부될 요청은 컨테이너를 시작하지 않음 |
 | F-09 | 상단 메뉴 확장점(web-kit `AppHeader`의 `navItems`) | 0.19.0 ([#86](https://github.com/ProgInOne/core/pull/86)) | 적용 — 모의고사 링크 ([#87](https://github.com/ProgInOne/javascript/pull/87)) | 적용 — 모의고사 링크 ([#72](https://github.com/ProgInOne/go/pull/72)) | 적용 — 모의고사 링크 ([#28](https://github.com/ProgInOne/react-next/pull/28)) | 앱이 `WebKitExtensions.navItems`로 `{ to, label }` 항목을 넘기면 `AppHeader`가 대시보드·과정·복습 다음에 넣음(넓은 화면 인라인 메뉴·좁은 화면 메뉴 둘 다, 하위 경로에서도 현재 항목). 머리글이 바뀌므로 각 앱의 시각 회귀 기준선을 다시 만듦 |
+| F-10 | 단원 평가 결과의 내 답(`AssessmentResultItem.answer`) | 0.20.0 ([#97](https://github.com/ProgInOne/core/pull/97)) | 적용 ([#89](https://github.com/ProgInOne/javascript/pull/89)) | 적용 ([#81](https://github.com/ProgInOne/go/pull/81)) | 적용 ([#29](https://github.com/ProgInOne/react-next/pull/29)) | 평가 종료 화면의 문항마다 "정답" 위에 마지막 제출 답(`SolutionView`)을 보여 줌(건너뛴 문항은 "답하지 않고 건너뛴 문제예요."). 응답 필드 추가라 앱 코드 변경 없이 core 의존성 올림으로 적용됨 |
 
 ## core 릴리스별 앱 할 일
 
@@ -66,6 +67,7 @@ JavaScript·Go·React Next 앱이 공통 패키지(`@proginone/*`) 변화와 다
 | `0.17.0` | 2026-12-18 | 생성 문제 실행 검증 대상 훅 ([#77](https://github.com/ProgInOne/core/pull/77)) | 모의고사를 켠 앱은 `generatedVerificationNeedsRun` 구현 (F-06) | JS [#84](https://github.com/ProgInOne/javascript/pull/84) · Go [#72](https://github.com/ProgInOne/go/pull/72) · React Next [#26](https://github.com/ProgInOne/react-next/pull/26) |
 | `0.18.0` | 2026-12-18 | 서버 실행 제출 전 컨텍스트 검증·미리보기 런타임 ([#80](https://github.com/ProgInOne/core/pull/80), [#81](https://github.com/ProgInOne/core/pull/81)) | `server` 실행 앱은 `useItemRuntime`과 resolver를 연결 (F-08) | React Next [#24](https://github.com/ProgInOne/react-next/pull/24) · [#25](https://github.com/ProgInOne/react-next/pull/25) · JS 해당 없음 · Go [#71](https://github.com/ProgInOne/go/pull/71)(제출 전 검증 포함, 미리보기 런타임은 선택) |
 | `0.19.0` | 2026-12-22 | `AppHeader` 앱 메뉴 확장 `navItems` ([#86](https://github.com/ProgInOne/core/pull/86)) | 앱 전용 상단 메뉴 항목을 `WebKitExtensions.navItems`로 넘김 (F-09). 머리글 시각 회귀 기준선 재생성 | JS [#87](https://github.com/ProgInOne/javascript/pull/87) · Go [#72](https://github.com/ProgInOne/go/pull/72)(모의고사 링크) · React Next [#28](https://github.com/ProgInOne/react-next/pull/28)(모의고사 링크) |
+| `0.20.0` | 2026-12-30 | 단원 평가 결과에 학습자의 답 `answer` 추가 ([#97](https://github.com/ProgInOne/core/pull/97)) | 의존성 올림(추가 작업 없음). 평가 종료 화면 문항이 내 답을 보여 주고(건너뜀 안내 포함, F-10) 평가 결과 시각 기준선을 다시 만듦 | JS [#89](https://github.com/ProgInOne/javascript/pull/89) · Go [#81](https://github.com/ProgInOne/go/pull/81)(0.20.0 올림으로 자동) · React Next [#29](https://github.com/ProgInOne/react-next/pull/29)(0.20.0 올림으로 자동) |
 
 ## 앱별 고유 기능(참고)
 
